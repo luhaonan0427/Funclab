@@ -1,4 +1,11 @@
 const paths = {
+  arrow: 'M4 12h16m-6-6 6 6-6 6',
+  diagonal: 'M5 19 19 5m-12 0h12v12',
+  grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  list: 'M4 5h.5m0 7H4m0 7h.5M9 5h11M9 12h11M9 19h11',
+  pin: 'M14 3l7 7-3 1-4 5-1 4-9-9 4-1 5-4zM9 15l-6 6',
+  wave: 'M1 12h4l3-9 5 18 3-13 2 4h5',
+  down:'M6 9l6 6 6-6',
   history: 'M3 5v5h5 M3.8 9.8a9 9 0 1 1 1.7 8.5 M12 7v5l3.5 2',
   book: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14',
   full: 'M8 3H4q-1 0-1 1v4 M16 3h4q1 0 1 1v4 M21 16v4q0 1-1 1h-4 M3 16v4q0 1 1 1h4',
@@ -21,40 +28,7 @@ export function Icon({ name, size = 18 }: { name: keyof typeof paths; size?: num
 }
 
 export function Logo() {
-  return <svg viewBox="0 0 46 42" width="45" height="41" aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3 31c8 0 10-22 19-22s10 22 20 22" stroke="#225ee9" strokeWidth="6.2"/>
-    <path d="M4 20c8-1 10 15 18 15s11-27 19-28" stroke="#62a4ff" strokeWidth="6.2"/>
-    <path d="M13 19C16 12 18 9 22 9c4.3 0 6.8 5.1 9.5 11.4" stroke="#225ee9" strokeWidth="6.2"/>
-  </svg>
-}
-
-// A compact preview of the actual construction in each lab.
-export function Thumbnail({ id }: { id: string }) {
-  return <svg className="thumbnail" viewBox="0 0 72 50" fill="none" aria-hidden="true" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-    <defs>
-      <linearGradient id={'t-' + id} x1="0" y1="0" x2="0" y2="1">
-        <stop stopColor="currentColor" stopOpacity=".37" />
-        <stop offset="1" stopColor="currentColor" stopOpacity=".06" />
-      </linearGradient>
-    </defs>
-    {id === 'normal' && <>
-      <path d="M4 42C25 42 21 7 36 7S47 42 68 42" fill="url(#t-normal)"/>
-      <path d="M36 9V42" strokeDasharray="2.5 4" strokeWidth="1.4" opacity=".7"/>
-      <path d="M4 42H68" strokeWidth="1.2" opacity=".45"/>
-    </>}
-    {id === 'limit' && <>
-      <path d="M5 9H68" strokeDasharray="3 4" strokeWidth="1.6" opacity=".75"/>
-      <path d="M5 43Q17 16 40 13L66 10" />
-      {[8,19,33,49,64].map((x,i)=><circle key={x} cx={x} cy={[37,23,15,12,10][i]} r={i===4?3.5:2.4} fill={i===4?'var(--surface)':'currentColor'} strokeWidth="2"/>)}
-    </>}
-    {id === 'derivative' && <>
-      <path d="M5 43Q41 43 56 5" />
-      <path d="M17 44L66 5" strokeWidth="2" strokeDasharray="4 4"/>
-      <circle cx="38" cy="27" r="3.5" fill="currentColor" />
-    </>}
-    {id === 'integral' && <>
-      {[6,12,21,34].map((h,i)=><rect key={h} x={12+i*12} y={43-h} width="10.5" height={h} rx="1" fill="currentColor" fillOpacity={0.19+i*0.11} strokeWidth="1.4"/>)}
-      <path d="M5 40Q39 39 56 5M5 43H66"/>
-    </>}
+  return <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true" fill="none" stroke="#3854ee" strokeWidth="3.2">
+    {[0,60,120].map(deg=><ellipse key={deg} cx="20" cy="20" rx="7" ry="18" transform={'rotate('+deg+' 20 20)'}/>)}
   </svg>
 }

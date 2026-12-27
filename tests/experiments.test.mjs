@@ -4,8 +4,8 @@ import { labs, findLab, validRecord } from '../src/experiments/index.ts'
 import { validation, dragValue, snap } from '../src/experiments/model.ts'
 import { parseRecords } from '../src/records.ts'
 
-test('模块注册 · 四个主题均有唯一入口、字段和可解答的小测', () => {
-  assert.deepEqual(labs.map(lab => lab.id), ['normal', 'limit', 'derivative', 'integral'])
+test('模块注册 · 五个主题均有唯一入口、字段和可解答的小测', () => {
+  assert.deepEqual(labs.map(lab => lab.id), ['normal', 'limit', 'derivative', 'integral', 'lissajous'])
   for (const lab of labs) {
     assert.equal(findLab(lab.id), lab)
     assert.deepEqual(lab.fields.map(field => field.key).sort(), Object.keys(lab.initial).sort())
@@ -17,12 +17,13 @@ test('模块注册 · 四个主题均有唯一入口、字段和可解答的小�
   }
 })
 
-test('预设 · 4 个初始场景和 12 个快捷示例均合法且图上结果正确', () => {
+test('预设 · 5 个初始场景和 17 个快捷示例均合法且图上结果正确', () => {
   const expected = {
     normal: ['68.27%', '68.27%', '95.45%', '99.73%'],
     limit: ['0.664997', '0.841471', '0.998334', '0.999983'],
     derivative: ['2.5', '2', '1.5', '1.01'],
     integral: ['2.65625', '2.50000', '2.65625', '2.66602'],
+    lissajous: ['1 s', '1 s', '1 s', '1 s', '1 s', '1/2 s'],
   }
   for (const lab of labs) {
     const scenes = [lab.initial, ...lab.presets.map(preset => preset.params)]
@@ -94,12 +95,13 @@ test('图上拖动 · 极限取绝对距离，导数 B 点以 A 为参照，最�
   assert.equal(drag('derivative', 1, -1).h, 0.01)
 })
 
-test('动态演示 · 四组连续帧吸附到步长后保持有效，最后一帧对应预期场景', () => {
+test('动态演示 · 五组连续帧吸附到步长后保持有效，最后一帧对应预期场景', () => {
   const end = {
     normal: { mu: 0, sigma: 1, a: -3, b: 3 },
     limit: { h: 0.01 },
     derivative: { x: 0.5, h: 0.01 },
     integral: { a: 0, b: 2, n: 64 },
+    lissajous: { fx: 3, fy: 2, phase: 360 },
   }
   for (const lab of labs) {
     const params = { ...lab.initial }
@@ -115,7 +117,7 @@ test('动态演示 · 四组连续帧吸附到步长后保持有效，最后一�
   }
 })
 
-test('实验记录 · 包含 4 个主题的真实快照可往返，过期数据单独跳过', () => {
+test('实验记录 · 包含 5 个主题的真实快照可往返，过期数据单独跳过', () => {
   const saved = labs.map((lab, i) => ({
     id: 'demo-' + i, createdAt: 1800000000000 + i, lab: lab.id, params: lab.presets[2].params,
   }))

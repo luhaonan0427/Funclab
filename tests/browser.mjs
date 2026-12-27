@@ -2,11 +2,11 @@ import { chromium } from 'playwright'
 import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
 
-const channels = process.env.BROWSER_CHANNEL ? [process.env.BROWSER_CHANNEL] : ['chrome','msedge','chromium']
+const channels = process.env.BROWSER_CHANNEL ? [process.env.BROWSER_CHANNEL] : ['chrome','msedge','shell']
 let browser
 for (const channel of channels) {
   try {
-    browser = await chromium.launch({ channel, headless: true })
+    browser = await chromium.launch({ channel: channel === 'shell' ? undefined : channel, headless: true })
     break
   } catch (error) {
     if (channel === channels.at(-1)) throw error
@@ -21,17 +21,70 @@ try {
   page.on('pageerror', e=>errors.push(e.message))
   page.on('request', req=>{ if (/^https?:/.test(req.url())) remote.push(req.url()) })
   page.setDefaultTimeout(4500)
-  await page.goto(pathToFileURL('dist/index.html').href)
+  const url = pathToFileURL('dist/index.html').href
+  await page.goto(url)
   const by = selector => page.locator(selector)
   const button = name => page.getByRole('button', { name, exact: true })
   const result = () => by('.readout strong').innerText()
-  const topic = index => by('.topic').nth(index).click()
+  const labs = ['normal', 'limit', 'derivative', 'integral', 'lissajous']
+  const active = id => by('.app[data-lab="' + id + '"]').waitFor()
+  const topic = async id => {
+    if (!await by('.home').isVisible()) await button('实验目录').click()
+    await by('.topic[data-lab="' + id + '"]').click()
+    await active(id)
+  }
+  const checkWidth = async (width, id) => {
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),
+      '横向溢出 ' + id + ' ' + width)
+  }
   const field = async (key, text) => {
     const el = by('#field-' + key)
     await el.fill(text)
     await el.press('Enter')
   }
 
+  await active('home')
+  assert.equal(await by('.home .topic').count(), labs.length)
+  await button('微积分').click()
+  assert.equal(await by('.topic').count(),3)
+  await button('列表视图').click()
+  await by('.as-list').waitFor()
+  await button('全部').click()
+  await button('网格视图').click()
+  await button('5 : 4').click()
+  await by('.launch').click()
+  await active('lissajous')
+  assert.equal(await by('#field-fx').inputValue(),'5')
+  assert.equal(await by('#field-fy').inputValue(),'4')
+  await by('.scope-wave svg').first().click()
+  await button('播放轨迹').waitFor()
+  const time = by('.scope-player input')
+  assert.ok(Math.abs(Number(await time.inputValue())-500)<10)
+  await time.press('Home')
+  await time.press('ArrowRight')
+  assert.equal(await time.inputValue(),'1')
+  const rect = await by('.scope-xy').boundingBox()
+  await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2)
+  await page.mouse.down()
+  await page.mouse.move(rect.x+rect.width/2+40,rect.y+rect.height/2)
+  await page.mouse.up()
+  assert.ok(Number(await by('#field-phase').inputValue())>12)
+  console.log('✓ 筛选、列表、预览参数带入、点击波形、键盘单步、拖动初相')
+  await button('重置').click()
+  assert.equal(await result(), '1 s')
+  await field('fx','0')
+  await by('[role=alert]').waitFor()
+  assert.equal(await by('#field-fx').inputValue(), '3')
+  await field('phase','360')
+  assert.equal(await by('#field-phase').inputValue(), '360')
+  await field('phase','361')
+  await by('[role=alert]').waitFor()
+  assert.equal(await by('#field-phase').inputValue(), '360')
+  await button('重置').click()
+  assert.equal(await by('#field-phase').inputValue(), '12')
+  console.log('✓ 首屏进入利萨如图形、频率和相位边界、重置')
+
+  await topic('normal')
   assert.equal(await result(), '68.27%')
   const handle = by('.handle .halo').first()
   const center = await handle.boundingBox()
@@ -53,7 +106,7 @@ try {
   console.log('✓ 离线打开、图上拖动、重置、输入校验和答题')
 
   await page.reload()
-  await topic(2)
+  await topic('derivative')
   await button('实验记录').click()
   await button('恢复').click()
   assert.equal(await result(),'38.29%')
@@ -67,17 +120,63 @@ try {
   assert.equal(await by('dialog[open]').count(),0)
   console.log('✓ 刷新后跨主题恢复记录、确认删除、关闭指南')
 
-  const answers = ['99.73%', '0.999983', '1.01', '2.66602']
-  for (let i=0; i<4; i++) {
-    await topic(i)
+  await topic('limit')
+  await by('.graph').focus()
+  await by('.graph').press('ArrowLeft')
+  await by('.graph').press('ArrowRight')
+  assert.match(await by('.probe').textContent(),/原式无定义/)
+  await by('.graph').press('Escape')
+  assert.equal(await by('.probe').count(),0)
+  const tasks = {
+    normal:['68.27%','38.29%','68.27%'],
+    limit:['0.841471','0.998334','0.999983'],
+    derivative:['2','1.5','1.01'],
+    integral:['2.65625','2.66406','2.66602'],
+    lissajous:['1 s','1 s','1/2 s'],
+  }
+  for (const id of labs) {
+    await by('select').selectOption(id)
+    await active(id)
+    await button('实验引导').click()
+    for (const [index,expected] of tasks[id].entries()) {
+      if (index>0) await button('下一步').click()
+      if (await button('载入这一步').isVisible()) await button('载入这一步').click()
+      assert.match(await by('.guide-step').innerText(), /参数已匹配/)
+      assert.equal(await result(),expected)
+    }
+    await button('结束引导').click()
+    await button('重置').click()
+  }
+  console.log('✓ 极限原点读数、键盘操作、选择器切换、15 个引导步骤与实际数值')
+
+  const answers = {
+    normal: '99.73%', limit: '0.999983', derivative: '1.01', integral: '2.66602', lissajous: '1/2 s',
+  }
+  for (const id of labs) {
+    await topic(id)
+    const initial = await result()
+    await button('固定对照').click()
+    await by('.comparison').waitFor()
     await by('.presets button').last().click()
-    assert.equal(await result(),answers[i])
-    await button('动态演示').click()
-    await page.waitForFunction(expected=>document.querySelector('.readout strong').textContent!==expected,answers[i])
+    assert.equal(await result(),answers[id])
+    await button('恢复对照').click()
+    assert.equal(await result(),initial)
+    await button('清除对照').click()
+    await by('.comparison').waitFor({ state: 'hidden' })
+    await by('.presets button').last().click()
+    await button(id==='lissajous'?'扫描初相':'动态演示').click()
+    if (id === 'lissajous') {
+      // 扫描相位不会改变运动周期。
+      await page.waitForFunction(()=>document.querySelector('#field-phase').value !== '12')
+      assert.equal(await result(), '1/2 s')
+    } else {
+      await page.waitForFunction(expected=>document.querySelector('.readout strong').textContent!==expected,answers[id])
+    }
     await button('停止演示').click()
     await button('重置').click()
   }
-  console.log('✓ 四组快捷示例、动态演示和手动停止')
+  console.log('✓ 五组固定对照、快捷示例、恢复与清除、动态演示和手动停止')
+  await topic('integral')
   await field('n','2.0000001')
   assert.match(await by('[role=alert]').innerText(), /整数/)
   assert.equal(await result(), '2.65625')
@@ -85,27 +184,46 @@ try {
 
   for (const width of [320,390,768,1024,1440]) {
     await page.setViewportSize({width, height:800})
-    for (let i=0; i<4; i++) {
-      await topic(i)
-      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth), '横向溢出 '+width)
-      assert.ok((await by('.graph').boundingBox()).height>150)
+    await page.goto(url)
+    await active('home')
+    await checkWidth(width, 'home')
+    for (const id of labs) {
+      await page.goto(url + '#' + id)
+      await active(id)
+      await checkWidth(width, id)
+      const plot = by(id === 'lissajous' ? '.scope-xy' : '.graph')
+      assert.ok((await plot.boundingBox()).height>150, '图形过小 ' + id + ' ' + width)
     }
   }
-  console.log('✓ 5 个视口宽度 × 4 个主题无页面横向溢出')
-  for (const [i, id] of ['normal','limit','derivative','integral'].entries()) {
-    await topic(i)
+  console.log('✓ 5 个视口宽度 × 首页和 5 个主题无页面横向溢出')
+  for (const id of labs) {
+    await topic(id)
     assert.equal(new URL(page.url()).hash, '#' + id)
     await page.reload()
-    assert.equal(await by('.topic[aria-pressed=true]').getAttribute('data-lab'),id)
+    await active(id)
   }
-  await page.goto(pathToFileURL('dist/index.html').href + '#missing')
-  await page.waitForSelector('.topic[data-lab=normal][aria-pressed=true]')
-  console.log('✓ 四个主题的链接刷新后仍可直达，无效主题回到正态分布')
+  const mobile = await browser.newPage({ offline:true, hasTouch:true, reducedMotion:'reduce', viewport:{width:390,height:844} })
+  mobile.setDefaultTimeout(4500)
+  mobile.on('pageerror',e=>errors.push(e.message))
+  await mobile.goto(url)
+  await mobile.getByRole('button',{name:'播放轨迹'}).waitFor()
+  await mobile.locator('.launch').tap()
+  await mobile.getByRole('button',{name:'播放轨迹'}).waitFor()
+  await mobile.locator('.scope-wave svg').last().tap()
+  assert.ok(Math.abs(Number(await mobile.locator('.scope-player input').inputValue())-500)<18)
+  await mobile.getByRole('button',{name:'圆',exact:true}).tap()
+  assert.equal(await mobile.locator('#field-phase').inputValue(),'90')
+  await mobile.close()
+  console.log('✓ 触屏模拟、减少动态偏好、取样和触屏预设')
+  await page.goto(url + '#missing')
+  await active('home')
+  console.log('✓ 五个主题的链接刷新后仍可直达，无效主题回到首页')
   await page.evaluate(()=>localStorage.setItem('funclab.records.v1', '{invalid'))
   await page.reload()
   assert.match(await by('.warning').innerText(),/跳过/)
   await page.addInitScript(()=>Object.defineProperty(window, 'localStorage', {get() {throw Error('disabled')}}))
   await page.reload()
+  await topic('lissajous')
   await button('保存实验').click()
   await button('实验记录').click()
   assert.equal(await by('.entry').count(),1)
