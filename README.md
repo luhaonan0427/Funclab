@@ -1,1 +1,66 @@
-# Funclab
+# FuncLab · 交互数学实验室
+
+面向课堂演示与课后自学的四个数学实验。拖动图上的点，观察参数如何影响图形与数值，完成预测题，再保存一组实验供下次复现。纯前端运行，无需账号、外部 API、数据库或密钥。
+
+![FuncLab 标准正态分布实验，区间负一至一的概率为 68.27%](docs/preview.png)
+
+## 运行
+
+**课堂离线演示**　解压包含构建产物的预览包后，直接双击 `dist/index.html`。仓库首页的「Download ZIP」下载的是源码，需要按下列步骤构建。根目录的 `index.html` 是开发入口。
+
+**从源码开始**　使用 Node.js 24 LTS、npm 和现代浏览器。首次安装通常需要联网。新队友可以执行以下命令。
+
+```sh
+git clone https://github.com/luhaonan0427/Funclab.git
+cd Funclab
+npm ci
+npm run dev
+```
+
+打开终端输出的本地地址，通常是 `http://localhost:5173/`。按 Ctrl+C 停止服务。在 Windows PowerShell 中如果 npm 脚本无法运行，使用 `npm.cmd` 代替 `npm`。
+
+| 命令 | 用途 |
+| --- | --- |
+| `npm test` | 数学、实验配置和记录的单元及集成测试 |
+| `npm run check` | 运行测试、TypeScript 检查并重新生成离线版 |
+| `npm run test:ui` | 构建后在断网浏览器中验证交互，优先使用本机 Chrome 或 Edge |
+| `npm run build` | 生成 `dist/index.html` 和第三方版权说明 |
+| `npm run preview` | 本地预览构建产物 |
+| `npm run package` | 在已提交的 Git 工作区中生成源码与离线演示预览包 |
+
+## 四人协作
+
+| 模块 | 入口 | 可以继续扩展的方向 |
+| --- | --- | --- |
+| 正态分布 | [normal.ts](src/experiments/normal.ts) | 引入模拟抽样，比较直方图和理论密度 |
+| 函数极限 | [limit.ts](src/experiments/limit.ts) | 加入左右极限不同的反例 |
+| 导数 | [derivative.ts](src/experiments/derivative.ts) | 对比左右割线与局部线性近似 |
+| 定积分 | [integral.ts](src/experiments/integral.ts) | 对比左端点、右端点和中点法的误差 |
+
+每个主题在 `src/math/` 中都有同名计算模块。完成一次改动后先运行 `npm run check`，再提交自己的任务分支。具体分工、交叉复核和贡献证据见[协作记录](docs/team.md)。
+
+## 目录与配置
+
+```text
+src/
+  App.tsx          实验切换、演示与保存
+  components/      SVG 图形、参数控件、练习与记录列表
+  experiments/     实验定义、参数约束、预设和讲解
+  math/            纯数学函数
+  records.ts       本地记录解析
+  style.css        响应式布局及主题色
+tests/             Node 测试及 Playwright 浏览器测试
+scripts/           离线许可说明和打包命令
+docs/              课程文档、测试记录及演示提纲
+vite.config.ts     Vite 单文件构建配置
+```
+
+默认不读取环境变量。用户参数仅保存在当前浏览器，最多 40 条。开发模式、不同地址和不同离线副本之间不会保证共享记录。实验字段、参数范围和示例在各模块中配置。
+
+## 课程文档
+
+[需求与验收](docs/requirements.md) · [架构与数学实现](docs/design.md) · [用户手册](docs/manual.md) · [测试报告](docs/testing.md) · [部署与打包](docs/deployment.md) · [团队分工](docs/team.md) · [演示稿与提交清单](docs/presentation.md)
+
+## 第三方软件
+
+React、React DOM 与 Scheduler 使用 MIT 许可证，构建时将版权声明嵌入离线网页并写入 `dist/THIRD_PARTY_NOTICES.txt`。开发工具 Vite、React 插件、vite-plugin-singlefile 和 React 类型声明使用 MIT 许可证，TypeScript、Playwright 使用 Apache-2.0 许可证。完整依赖版本及许可证标识见 [package-lock.json](package-lock.json)。页面使用系统字体与项目自绘的 SVG。
