@@ -1,5 +1,7 @@
 # 启动、部署与提交包
 
+本次 0.2.0 预览包为本地交付。直接解压并打开 `dist/index.html` 即可。原有线上地址和二维码不指向这个本地版本。
+
 ## 公开网站与自动更新
 
 网站入口为 [https://luhaonan0427.github.io/Funclab/](https://luhaonan0427.github.io/Funclab/)。可分享[首页二维码](funclab-qr.png)，也可以在浏览器中切换主题后复制地址。链接只指定主题，实验记录留在各自的浏览器中。
@@ -19,7 +21,7 @@
 
 - 本地开发运行 `npm run dev`，按终端中的地址访问。可用 `npm run dev -- --port 5180` 指定其他端口。
 - 用 `npm run check` 验证计算、类型并生成 `dist/`。用 `npm run test:ui` 验证断网浏览器操作。
-- UI 测试优先使用系统 Chrome 或 Edge。若都未安装，可在有网络时执行 `npx playwright install chromium`。此安装只为浏览器测试服务。
+- UI 测试优先使用系统 Chrome 或 Edge。若都未安装，可在有网络时执行 `npx playwright install chromium --only-shell`。此安装只为浏览器测试服务。若系统浏览器受限，PowerShell 可执行 `$env:BROWSER_CHANNEL="shell"` 后运行 `npm.cmd run test:ui`。
 
 ## 离线与静态部署
 

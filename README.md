@@ -1,10 +1,14 @@
-# FuncLab · 交互数学实验室
+# FuncLab · 交互科学实验室
+
+本地 0.2.0 预览版基于提交 `9862432`。本次未发布到线上。体验新版请从预览包解压后双击 `dist/index.html`，或在含新版源文件的目录启动。下列线上地址与二维码指向已发布版本。
 
 [打开在线实验室](https://luhaonan0427.github.io/Funclab/) · [手机扫码](docs/funclab-qr.png) · [查看发布状态](https://github.com/luhaonan0427/Funclab/actions/workflows/pages.yml)
 
-面向课堂演示与课后自学的四个数学实验。拖动图上的点，观察参数如何影响图形与数值，完成预测题，再保存一组实验供下次复现。纯前端运行，无需账号、外部 API、数据库或密钥。
+面向课堂演示与课后自学的五个实验，涵盖概率统计、微积分和振动。首页切换频率比，进入利萨如实验观察轨迹与分量波形。打开「实验引导」或「固定对照」，观察参数如何影响图形与数值，完成预测题，再保存一组实验供下次复现。纯前端运行，无需账号、外部 API、数据库或密钥。
 
-![FuncLab 标准正态分布实验，区间负一至一的概率为 68.27%](docs/preview.png)
+![FuncLab 实验目录与动态轨迹预览](docs/preview.png)
+
+[利萨如实验](docs/lissajous.png) · [正态分布对照](docs/comparison.png) · [中点法](docs/integral.png) · [手机视口](docs/mobile.png)
 
 ## 运行
 
@@ -12,11 +16,9 @@
 
 **课堂离线演示**　解压包含构建产物的预览包后，直接双击 `dist/index.html`。仓库首页的「Download ZIP」下载的是源码，需要按下列步骤构建。根目录的 `index.html` 是开发入口。
 
-**从源码开始**　使用 Node.js 24 LTS、npm 和现代浏览器。首次安装通常需要联网。新队友可以执行以下命令。
+**从源码开始**　使用 Node.js 24 LTS、npm 和现代浏览器。首次安装通常需要联网。使用预览包时，在解压后的项目根目录中运行以下命令。直接克隆远程主分支只会取得已发布的源码。
 
 ```sh
-git clone https://github.com/luhaonan0427/Funclab.git
-cd Funclab
 npm ci
 npm run dev
 ```
@@ -36,6 +38,7 @@ npm run dev
 
 | 模块 | 入口 | 可以继续扩展的方向 |
 | --- | --- | --- |
+| 利萨如图形 | [lissajous.ts](src/experiments/lissajous.ts) | 研究相位引起的交点变化并核对周期 |
 | 正态分布 | [normal.ts](src/experiments/normal.ts) | 引入模拟抽样，比较直方图和理论密度 |
 | 函数极限 | [limit.ts](src/experiments/limit.ts) | 加入左右极限不同的反例 |
 | 导数 | [derivative.ts](src/experiments/derivative.ts) | 对比左右割线与局部线性近似 |
@@ -49,10 +52,11 @@ npm run dev
 
 ```text
 src/
-  App.tsx          实验切换、演示与保存
-  components/      SVG 图形、参数控件、练习与记录列表
+  App.tsx          实验切换、对照状态与保存
+  components/      目录、实验台、SVG、MathML、控件与练习
   experiments/     实验定义、参数约束、预设和讲解
   math/            纯数学函数
+  lessons.ts       五组引导任务、解释和拓展思考
   records.ts       本地记录解析
   style.css        响应式布局及主题色
 tests/             Node 测试及 Playwright 浏览器测试
