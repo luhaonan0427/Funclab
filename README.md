@@ -1,10 +1,14 @@
 # FuncLab · 交互数学实验室
 
+[打开在线实验室](https://luhaonan0427.github.io/Funclab/) · [手机扫码](docs/funclab-qr.png) · [查看发布状态](https://github.com/luhaonan0427/Funclab/actions/workflows/pages.yml)
+
 面向课堂演示与课后自学的四个数学实验。拖动图上的点，观察参数如何影响图形与数值，完成预测题，再保存一组实验供下次复现。纯前端运行，无需账号、外部 API、数据库或密钥。
 
 ![FuncLab 标准正态分布实验，区间负一至一的概率为 68.27%](docs/preview.png)
 
 ## 运行
+
+**在线使用**　打开 [正态分布](https://luhaonan0427.github.io/Funclab/#normal)、[函数极限](https://luhaonan0427.github.io/Funclab/#limit)、[导数](https://luhaonan0427.github.io/Funclab/#derivative) 或 [定积分](https://luhaonan0427.github.io/Funclab/#integral)。切换实验后可以复制地址栏链接分享当前主题。链接不含访客的个人记录或已调参数。
 
 **课堂离线演示**　解压包含构建产物的预览包后，直接双击 `dist/index.html`。仓库首页的「Download ZIP」下载的是源码，需要按下列步骤构建。根目录的 `index.html` 是开发入口。
 
@@ -38,6 +42,8 @@ npm run dev
 | 定积分 | [integral.ts](src/experiments/integral.ts) | 对比左端点、右端点和中点法的误差 |
 
 每个主题在 `src/math/` 中都有同名计算模块。完成一次改动后先运行 `npm run check`，再提交自己的任务分支。具体分工、交叉复核和贡献证据见[协作记录](docs/team.md)。
+
+合并到 `main` 后，GitHub Actions 自动测试并部署到 GitHub Pages。只有测试与构建均通过，才会发布新版本。详见[部署说明](docs/deployment.md)。
 
 ## 目录与配置
 

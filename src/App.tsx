@@ -9,8 +9,13 @@ import { Quiz } from './components/Quiz.tsx'
 import { Modal } from './components/Modal.tsx'
 import { Records, readRecords, writeRecords } from './components/Records.tsx'
 
+// Hash links work on Pages subpaths as well as in the offline file.
+function labFromUrl() {
+  return findLab(window.location.hash.slice(1))?.id ?? labs[0].id
+}
+
 function App() {
-  const [id, setId] = useState(labs[0].id)
+  const [id, setId] = useState(labFromUrl)
   const [all, setAll] = useState<Record<string, Params>>(()=>Object.fromEntries(labs.map(lab=>[lab.id, lab.initial])))
   const [history, setHistory] = useState(readRecords)
   const [modal, setModal] = useState<'guide'|'history'|null>(null)
@@ -22,6 +27,15 @@ function App() {
   const params = all[id]
   const graph = lab.graph(params)
   const { items, warning } = history
+  useEffect(()=>{
+    const navigate = ()=>{
+      setPlaying(false)
+      setError('')
+      setId(labFromUrl())
+    }
+    window.addEventListener('hashchange', navigate)
+    return ()=>window.removeEventListener('hashchange', navigate)
+  },[])
   useEffect(()=>{
     if(!toast) return
     const timer = setTimeout(()=>setToast(''), 2800)
@@ -72,6 +86,7 @@ function App() {
     setPlaying(false)
     setError('')
     setId(next)
+    if (window.location.hash !== '#' + next) window.location.hash = next
   }
   function edit(patch: Params, dragging = false) {
     setPlaying(false)

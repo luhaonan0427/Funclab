@@ -92,6 +92,15 @@ try {
     }
   }
   console.log('✓ 5 个视口宽度 × 4 个主题无页面横向溢出')
+  for (const [i, id] of ['normal','limit','derivative','integral'].entries()) {
+    await topic(i)
+    assert.equal(new URL(page.url()).hash, '#' + id)
+    await page.reload()
+    assert.equal(await by('.topic[aria-pressed=true]').getAttribute('data-lab'),id)
+  }
+  await page.goto(pathToFileURL('dist/index.html').href + '#missing')
+  await page.waitForSelector('.topic[data-lab=normal][aria-pressed=true]')
+  console.log('✓ 四个主题的链接刷新后仍可直达，无效主题回到正态分布')
   await page.evaluate(()=>localStorage.setItem('funclab.records.v1', '{invalid'))
   await page.reload()
   assert.match(await by('.warning').innerText(),/跳过/)

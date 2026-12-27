@@ -1,5 +1,18 @@
 # 启动、部署与提交包
 
+## 公开网站与自动更新
+
+网站入口为 [https://luhaonan0427.github.io/Funclab/](https://luhaonan0427.github.io/Funclab/)。可分享[首页二维码](funclab-qr.png)，也可以在浏览器中切换主题后复制地址。链接只指定主题，实验记录留在各自的浏览器中。
+
+仓库 Settings → Pages 的发布来源为 GitHub Actions。[发布工作流](../.github/workflows/pages.yml) 在 `main` 更新时启动。其他开发分支不会直接上线。
+
+1. 构建任务在 Ubuntu 上使用 Node.js 24 和锁文件安装依赖，执行 `npm run check`，再用 Chrome 对构建产物运行 `node tests/browser.mjs`。
+2. 全部通过后，只上传 `dist/` 中的静态文件。独立的部署任务拥有 Pages 发布权限。无需团队成员配置个人令牌。
+3. 查看 [Actions 发布记录](https://github.com/luhaonan0427/Funclab/actions/workflows/pages.yml)。若测试失败，线上仍保留上一次成功部署的版本。点开失败步骤查看日志，修复代码后合并到 `main`。遇到临时网络故障，可以在工作流页面选择 Run workflow，分支选择 `main`。
+4. 发布完成后用未登录的浏览器打开网站并切换主题。若需要回退，使用 Git 撤销有问题的提交，经复核后合并到 `main` 重新发布。
+
+在其他仓库复用本项目时，需要在对应仓库启用 GitHub Pages 的 GitHub Actions 来源，并替换网址和二维码。
+
 ## 开发环境
 
 使用 Node.js 24 LTS、随附的 npm、Git 和现代浏览器。首次在项目根目录执行 `npm ci`，让 npm 按锁文件安装依赖。更新依赖后重新执行。项目没有外部接口配置、密钥文件或数据库脚本。
@@ -12,7 +25,7 @@
 
 构建后双击 `dist/index.html`。脚本、样式和图形全部内嵌，无需启动服务器。复制文件时建议一并保留 `THIRD_PARTY_NOTICES.txt`。如浏览器限制本地文件的持久存储，可通过 `npm run preview` 在固定地址打开。演示前验证一次断网操作并准备好未压缩的副本。
 
-要部署到静态托管服务，可直接使用 `dist/` 中的文件。没有服务器进程或路由重写配置。推送源码不会自动发布网站。每次更改后需要重新构建才能更新离线副本。
+也可以在其他静态托管服务上使用 `dist/` 中的文件。主题定位使用网址片段，无需服务器进程或路由重写。更新离线副本需要重新构建。
 
 ## 打包
 
