@@ -1,0 +1,113 @@
+.feature {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 40% 60%;
+  margin-top: 30px;
+  background: #101933;
+  color: #fff;
+  border-radius: 21px;
+  overflow: hidden;
+}
+.feature::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background-image: linear-gradient(#a8c5ff10 1px,transparent 1px),linear-gradient(90deg,#a8c5ff10 1px,transparent 1px);
+  background-size: 36px 36px; background-position: center;
+  mask-image: linear-gradient(90deg,transparent 1%,black 62%, #0008);
+}
+.intro { align-self: center; padding: 36px 0 38px clamp(30px,4.3vw,70px) }
+.kicker { display: flex; gap: 10px; font-size: 14px; font-weight: 600; letter-spacing: .1em; align-items: center; color: #83edea }
+.intro h1 { font-size: clamp(38px,3.75vw,58px); line-height: 1.25; margin: 17px 0 14px; letter-spacing: .01em }
+.intro p { color: #cad3ea; font-size: clamp(16px,1.21vw,19px); line-height: 1.8 }
+.intro .launch { margin-top: 30px; padding: 0 22px; height: 46px; background: white; color: #101933; font-size: 15px; font-weight: 650; gap: 20px; border-radius: 10px }
+.launch:hover { background: #a1f8ef }
+.launch .icon, .topic .icon, .art svg { transition: transform .22s ease }
+.launch:hover .icon { transform: translateX(4px) }
+.osc { display: grid; justify-items: center; align-content: center; gap: 6px; padding: 7px 5% 24px 0 }
+.osc > svg { width: 100%; height: clamp(260px,21.6vw,334px) }
+.osc-controls { display: flex; gap: 5px; font-size: 13px; align-items: center; color: #d6def3 }
+.osc-controls span { margin: 0 7px 0 11px }
+.osc-controls button { border: 1px solid #ffffff38; background: #101933; height: 32px; min-width: 56px; border-radius: 7px; font: 600 14px 'Segoe UI', sans-serif }
+.osc-controls button:first-child { min-width: 32px; border-radius: 50% }
+.osc-controls button:hover { background: #27345b }
+.osc-controls button[aria-pressed=true] { color: white; background: #ffffff23; border-color: #ffffff88 }
+.directory,.directory nav,.view { display: flex; align-items: center }
+.directory { gap: 30px; margin: 39px 0 21px }
+.directory h2 { font-size: 25px; line-height: 1.4 }
+.directory nav { gap: 5px }
+.directory nav button { height: 34px; padding: 0 14px; color: var(--muted); font-size: 14px }
+.directory nav button:hover,.view button:hover { color: var(--blue) }
+.directory nav [aria-pressed=true] { color: #304edd; background: #e9eeff; font-weight: 600 }
+.view { margin-left: auto; background: #edf0f6; border-radius: 9px; padding: 3px; color: var(--muted) }
+.view button { height: 29px; width: 36px; border-radius: 6px }
+.view [aria-pressed=true] { color: #223353; background: white; box-shadow: 0 1px 4px #1d345622 }
+.catalog { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: clamp(14px,1.45vw,23px) }
+.catalog .topic { display: block; text-align: left; position: relative; overflow: hidden; background: white; border: 1px solid var(--border); border-radius: 15px; transition: border-color .2s, box-shadow .2s }
+.topic .art { display: grid; place-items: center; background: var(--wash); color: var(--accent); overflow: hidden }
+.art svg { display: block; width: 100%; height: auto; aspect-ratio: 1.63 }
+.topic .metadata { display: grid; gap: 6px; padding: 17px 17px 20px }
+.metadata b { font-size: 18px; line-height: 1.5 }
+.metadata small { font-size: 13px; color: var(--muted); line-height: 1.6 }
+.topic .icon { position: absolute; bottom: 51px; right: 16px; color: #7a879d }
+.topic:hover { border-color: color-mix(in srgb,var(--accent) 52%,white); box-shadow: 0 6px 20px #2230500c }
+.topic:hover .icon { color: var(--accent); transform: translate(2px,-2px) }
+.topic:hover .art svg { transform: scale(1.06) }
+.catalog.as-list { grid-template-columns: 1fr; gap: 12px }
+.as-list .topic { display: flex; justify-content: flex-start; gap: 0 }
+.as-list .art { width: 140px }
+.as-list .metadata { padding: 12px 22px }
+.as-list .icon { position: static; margin: 0 22px 0 auto }
+@media(max-width:1060px) {
+  .catalog:not(.as-list) { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .intro { padding-left: 32px }
+  .osc { padding-right: 2% }
+}
+@media(max-width:760px) {
+  .feature { margin-top: 19px; border-radius: 16px }
+  .intro { padding: 30px 0 30px 22px }
+  .intro h1 { font-size: 32px }
+  .intro p { font-size: 14px }
+  .osc-controls { gap: 4px }
+  .osc-controls button { min-width: 44px }
+  .directory { gap: 14px; margin: 26px 0 15px }
+  .directory h2 { font-size: 21px }
+  .directory nav { gap: 0 }
+  .directory nav button { padding-inline: 10px }
+  .metadata b { font-size: 16px }
+  .metadata small { font-size: 12px }
+  .topic .metadata { padding: 13px 12px 16px; gap: 4px }
+  .topic .icon { right: 12px; bottom: 43px }
+}
+@media(max-width:630px) {
+  .feature { grid-template-columns: 1fr }
+  .intro { padding: 22px 20px 0; position: relative }
+  .intro h1 { margin: 9px 0 6px; font-size: 29px }
+  .intro p { font-size: 14px; line-height: 1.65 }
+  .intro p br { display: none }
+  .kicker { font-size: 12px; gap: 6px }
+  .intro .launch { position: absolute; right: 17px; top: 47px; font-size: 13px; height: 37px; padding: 0 12px; margin: 0; gap: 7px }
+  .osc { padding: 0 2% 19px; gap: 0 }
+  .osc > svg { height: auto; max-height: 240px }
+  .osc-controls button { min-width: 50px; height: 34px }
+  .directory { flex-wrap: wrap; gap: 12px }
+  .directory nav { order: 3; width: 100%; gap: 2px }
+  .directory nav button { font-size: 13px; padding-inline: 10px }
+  .catalog:not(.as-list) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px }
+  .as-list .art { width: 104px; align-self: stretch }
+  .as-list .icon { margin-right: 12px }
+}
+@media(max-width:370px) {
+  .intro { padding-left: 14px }
+  .intro .launch { right: 12px }
+  .intro h1 { font-size: 26px }
+  .directory nav button { padding-inline: 7px }
+  .metadata small { font-size: 11px }
+  .topic .metadata { padding-inline: 9px }
+  .topic .icon { width: 13px; right: 8px }
+}
+.kicker span { color:#c2cbe7; display:flex; align-items:center; font-weight:400; letter-spacing:.06em }
+.kicker span::before { content:''; height:12px; width:1px; background:#ffffff4a; margin:0 15px 0 5px }
+@media(max-width:630px) {
+  .intro p { font-size:13px; text-wrap:balance }
+  .kicker span::before { margin:0 9px 0 3px }
+}

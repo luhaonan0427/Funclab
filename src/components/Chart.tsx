@@ -7,14 +7,16 @@ function ticks(min: number, max: number, step: number) {
   return list
 }
 
-type Props = { data: Graph; title: string; change: (patch: Params) => void }
+type Props = { data: Graph; reference?: Graph; title: string; change: (patch: Params) => void }
 
-export function Chart({ data, title, change }: Props) {
+export function Chart({ data, reference, title, change }: Props) {
   const svg = useRef<SVGSVGElement>(null)
+  const [probe, setProbe] = useState<number|null>(null)
   const dragging = useRef<number | null>(null)
   const [box, setBox] = useState({ width: 700, height: 350 })
   const id = useId().replaceAll(':', '')
-  const { x, y, curve, points, shade, bars } = data
+  const { x, curve, points, shade, bars } = data
+  const y = reference && reference.y.max > data.y.max ? reference.y : data.y
   useLayoutEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect
@@ -25,7 +27,7 @@ export function Chart({ data, title, change }: Props) {
   }, [])
   const { width, height } = box
   const small = width < 480
-  const l = small ? 32 : 43, r = width - (small ? 15 : 23), t = 16, b = height - 34
+  const l = small ? 35 : 43, r = width - (small ? 15 : 23), t = 16, b = height - 34
   const X = (v: number) => l + (v - x.min) / (x.max - x.min) * (r - l)
   const Y = (v: number) => b - (v - y.min) / (y.max - y.min) * (b - t)
   const near = points.length >= 2 && Math.abs(X(points[0].x) - X(points[1].x)) < 64
@@ -45,18 +47,57 @@ export function Chart({ data, title, change }: Props) {
     }
     return result
   }
+  function steps({a,b,n}:NonNullable<Graph['bars']>, fn:Curve) {
+    const step = (b-a)/n
+    return 'M'+X(a)+' '+Y(0) + Array.from({length:n},(_,i)=>
+      'V'+Y(fn(a+(i+.5)*step)!)+'H'+X(a+(i+1)*step)).join('')+'V'+Y(0)
+  }
   function move(e: PointerEvent<SVGSVGElement>) {
-    if (dragging.current === null) return
     const el = e.currentTarget
     const left = e.clientX - el.getBoundingClientRect().left
     const value = x.min + (left - l) / (r - l) * (x.max - x.min)
+    if (dragging.current===null) {
+      const top = e.clientY-el.getBoundingClientRect().top
+      const overHandle = e.target instanceof Element && e.target.closest('.handle')
+      if (left < l || left > r || top < t || top > b || overHandle) setProbe(null)
+      else setProbe(Math.abs(left-X(0))<3 ? 0 : Number(value.toFixed(2)))
+      return
+    }
     const patch = points[dragging.current]?.move?.(value)
     if (patch) change(patch)
   }
   function end() { dragging.current = null }
+  function leave(e: PointerEvent<SVGSVGElement>) {
+    if (e.pointerType==='mouse') setProbe(null)
+  }
+  function cursor(v:number) {
+    const value = curve(v)
+    const px=X(v)
+    const py=value===null ? Y(1) : Y(value)
+    const ty=py<t+51 ? b-49 : t+3
+    const tx=px>l+(r-l)/2 ? px-116 : px+8
+    return <g pointerEvents="none" className="probe">
+      <line x1={px} x2={px} y1={t} y2={b} stroke="#64748f" strokeDasharray="3 4"/>
+      {value!==null && py>=t && py<=b && <circle cx={px} cy={py} r="4" stroke="white" strokeWidth="1.6" fill="var(--accent)"/>}
+      <rect x={tx} y={ty} width="108" height="46" rx="6" fill="#172443"/>
+      <text x={tx+10} y={ty+18}>x = {fmt(v)}</text>
+      <text x={tx+10} y={ty+36}>{value===null?'原式无定义':'y ≈ '+fmt(value,5)}</text>
+    </g>
+  }
 
-  return <svg className="graph" ref={svg} role="img" aria-label={title + '，' + data.label + ' ' + data.result + '，' + data.detail}
-    onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
+  return <svg className="graph" ref={svg} role="img" aria-label={title + '，' + data.label + ' ' + data.result + '，' + data.detail +
+      (probe===null ? '' : '，x = '+fmt(probe)+'，'+(curve(probe)===null?'原式无定义':'y ≈ '+fmt(curve(probe)!,5)))}
+    tabIndex={0} aria-description="左右键沿曲线读数，按 Esc 隐藏"
+    onKeyDown={e=>{
+      if (e.key==='Escape') { setProbe(null); return }
+      if (!['ArrowLeft','ArrowRight'].includes(e.key)) return
+      e.preventDefault()
+      const next=(probe??0)+(e.key==='ArrowRight'?1:-1)*(e.shiftKey ? .01 : .1)
+      setProbe(Number(Math.max(x.min,Math.min(x.max,next)).toFixed(2)))
+    }}
+    onBlur={()=>setProbe(null)}
+    onPointerDown={e=>{if (dragging.current===null) move(e)}}
+    onPointerLeave={leave} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
     <defs>
       <clipPath id={id + '-plot'}><rect x={l} y={t-2} width={r-l} height={b-t+4}/></clipPath>
       <linearGradient id={id + '-shade'} x1="0" y1="0" x2="0" y2="1">
@@ -82,6 +123,15 @@ export function Chart({ data, title, change }: Props) {
         const w = X(x0+step)-X(x0)
         return <rect key={i} x={X(x0)} y={y0} width={w - Math.min(w * 0.12, 1.3)} height={Y(0)-y0} fill="var(--accent)" opacity=".44"/>
       })}
+      {reference && <g stroke="#69758a" strokeWidth="1.8" strokeDasharray="6 4" fill="none">
+        {reference.shade && <path d={path(reference.curve)}/>}
+        {reference.bars && <path d={steps(reference.bars,reference.curve)}/>}
+        {reference.lines?.map((line,i)=><path key={i} d={path(line.fn,x.min,x.max,1)}/>)}
+        {reference.points.filter(p=>!p.hollow).map((p,i)=><g key={i}>
+          <line x1={X(p.x)} x2={X(p.x)} y1={Y(0)} y2={Y(p.y)}/>
+          <circle cx={X(p.x)} cy={Y(p.y)} r={6} strokeDasharray="none" fill="white"/>
+        </g>)}
+      </g>}
       {points.map((p,i)=>p.guide && <line key={i} className="guide" x1={X(p.x)} x2={X(p.x)} y1={Y(0)} y2={Y(p.y)}/>)}
       <path d={path(curve)} className="curve" />
       {data.lines?.map((line,i)=><path key={i} d={path(line.fn, x.min, x.max, 1)} className={line.dashed ? 'tangent' : 'secant'} />)}
@@ -93,6 +143,7 @@ export function Chart({ data, title, change }: Props) {
       return <g key={i} className={p.move ? 'handle' : 'hole'}
         onPointerDown={p.move ? e=>{
           if (e.button !== 0 || !e.isPrimary) return
+          setProbe(null)
           dragging.current = i
           svg.current?.setPointerCapture(e.pointerId)
         } : undefined}>
@@ -102,5 +153,6 @@ export function Chart({ data, title, change }: Props) {
         <circle cx={px} cy={py} r={p.hollow?5:6} stroke={p.hollow?color:'white'} strokeWidth="2.5" fill={p.hollow?'white':color}/>
       </g>
     })}
+    {probe!==null && cursor(probe)}
   </svg>
 }

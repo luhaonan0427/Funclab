@@ -1,88 +1,68 @@
-/* Shared layout and typography */
 :root {
-  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
-  color: #16253f;
-  background: #f4f7fb;
-  --ink: #16253f;
-  --text: #43526c;
-  --muted: #63738d;
-  --surface: #fff;
-  --border: #dfe6f0;
-  --blue: #285ee8;
-  --other: #f07f35;
-  font-synthesis: none;
-  -webkit-font-smoothing: antialiased;
+  font-family: "Segoe UI", "PingFang SC","Microsoft YaHei",sans-serif;
+  --ink:#152136; --muted:#5f6b80; --text:#36445e; --border:#e0e5ee; --surface:white;
+  --accent:#3855ec; --blue:#3652e4; --deep:#2646ca; --wash:#e9efff; --other:#df631d;
+  color:var(--ink); background:#f7f9fc; font-synthesis:none;
 }
-[data-lab="normal"] { --accent: #2964ee; --deep: #1c53d6; --wash: #eef4ff; --edge: #c2d5ff }
-[data-lab="limit"] { --accent: #8050d7; --deep: #6939be; --wash: #f5f1ff; --edge: #d8c7fb }
-[data-lab="derivative"] { --accent: #078c83; --deep: #02786f; --wash: #e9f8f5; --edge: #b6e5dd }
-[data-lab="integral"] { --accent: #db6920; --deep: #b24b0b; --wash: #fff4e9; --edge: #ffd8b6 }
-* { box-sizing: border-box }
-body, h1, h2, h3, p { margin: 0 }
-body { min-width: 300px; font-size: 14px; line-height: 1.5 }
-button, input { color: inherit; font: inherit }
-button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  cursor: pointer; background: transparent; border: 0; padding: 0; border-radius: 9px;
-  transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
-}
-button:focus-visible, input:focus-visible { outline: 3px solid #9fc3ff; outline-offset: 3px }
-button:active { transform: translateY(1px) }
-h2 { font-size: 18px; line-height: 1.4; letter-spacing: .01em; font-weight: 650 }
-h3 { font-size: 15px; font-weight: 600 }
-.icon { flex: none }
-.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0 }
-.shell { width: min(1216px, 92%); margin: 0 auto }
-.between { display: flex; justify-content: space-between; align-items: center; gap: 8px }
-.masthead { background: var(--surface); border-bottom: 1px solid #e5eaf2 }
-.masthead .shell { height: 74px }
-.identity, .actions { display: flex; align-items: center }
-.identity { gap: 10px }
-.wordmark { font: 750 26px/1.1 "Segoe UI", Arial, sans-serif; letter-spacing: -1.15px }
-.wordmark span { color: var(--blue) }
-.subtitle { font-size: 14px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-left: 8px; padding-left: 18px; border-left: 1px solid #d6dfed }
-.actions { gap: 12px }
-.actions button { font-weight: 500; color: #364761; padding: 9px 13px }
-.actions button:hover, .quiet:hover, .icon-btn:hover { color: var(--blue); background: #f0f5ff }
-.actions b { font: 600 12px/19px "Segoe UI", sans-serif; min-width: 19px; border-radius: 10px; padding: 0 4px; background: #e7efff; color: var(--blue) }
-.actions .full { margin-left: 6px; border: 1px solid #dce3ee; padding: 9px 16px }
-main.shell { padding: 28px 0 40px }
-
-/* Mathematical thumbnails also identify records and experiment families. */
-.topics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 22px }
-.topic, .panel {
-  background: var(--surface); border: 1px solid var(--border);
-  box-shadow: 0 3px 9px rgba(38,57,92,.025), 0 1px 2px rgba(38,57,92,.015);
-}
-.topic { gap: clamp(14px,1.5vw,24px); border-radius: 16px; min-height: 98px; justify-content: flex-start; padding: 16px clamp(16px,2vw,32px); text-align: left }
-.thumbnail { width: 67px; height: 48px; color: var(--accent); flex-shrink: 0 }
-.topic > span { font-weight: 650; font-size: 18px; letter-spacing: .01em }
-.topic small { display: block; font: 400 13px/1.5 "Segoe UI",Arial,sans-serif; color: #687892; margin-top: 2px; letter-spacing: .015em }
-.topic:hover { border-color: var(--accent) }
-.topic[aria-pressed="true"] {
-  border-color: var(--accent); box-shadow: inset 0 0 0 .6px var(--accent);
-  background: var(--wash); color: var(--deep);
-}
-.topic[aria-pressed="true"] small { color: var(--deep) }
-.workspace { display: grid; grid-template-columns: minmax(0, 1fr) clamp(322px,28vw,376px); gap: 22px }
-.panel { border-radius: 18px; min-width: 0 }
-.visual { display: flex; flex-direction: column; padding: 25px 28px 24px }
-.graph-heading, .controls-heading { min-height: 28px }
-.graph-heading { flex-wrap: wrap }
-.legend, .legend span { display: flex; align-items: center }
-.legend { gap: 20px; font-size: 13px; color: #54647e }
-.legend span { gap: 7px; white-space: nowrap }
-.key { display: inline-block; width: 19px; height: 3px; border-radius: 8px; background: var(--accent) }
-.key-1 { width: 15px; height: 12px; border-radius: 3px; opacity: .36 }
-[data-lab="limit"] .key-1 { width: 10px; height: 10px; border-radius: 50%; opacity: 1 }
-[data-lab="derivative"] .key-1 { width: 19px; height: 3px; background: var(--other); opacity: 1 }
-.key-2 { height: 0; border-top: 2px dashed #505c73; background: none }
-
-/* The SVG is drawn in screen pixels at every width. */
-.plot { flex: 1; position: relative; margin: 18px 0 0; min-height: 294px }
+[data-lab=limit] { --accent:#009787; --deep:#007165; --wash:#def7f1 }
+[data-lab=derivative] { --accent:#8551d7; --deep:#6631bc; --wash:#f0eaff }
+[data-lab=integral] { --accent:#df621e; --deep:#b8440b; --wash:#fff0df }
+[data-lab=lissajous] { --accent:#364ee7; --wash:#e9edff }
+.topic[data-lab=lissajous] { --accent:#db4373; --wash:#ffe8ef }
+* { box-sizing:border-box }
+body,h1,h2,h3,p,ol { margin:0 }
+button,select,input { font:inherit; color:inherit }
+button { display:inline-flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; border:0; padding:0; background:none; border-radius:8px; transition:color .18s,background .18s }
+button:focus-visible,input:focus-visible,summary:focus-visible,.selector:focus-within { outline:3px solid #678bff; outline-offset:3px }
+main:focus { outline:none }
+h2 { font-size:18px }
+h3 { font-size:16px }
+.icon { flex-shrink:0 }
+.icon-btn { width:36px; height:36px }
+.icon-btn:hover,.quiet:hover { background:#eef2f8 }
+.shell { width:min(90%,1280px); margin-inline:auto }
+.between { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.masthead { background:#fff; border-bottom:1px solid var(--border) }
+.masthead .shell, .masthead nav, .actions { display:flex; align-items:center }
+.masthead .shell { height:72px; font-weight:500; font-size:15px; color:var(--text) }
+.identity { font:700 26px/1 'Segoe UI',Arial,sans-serif; letter-spacing:-1.1px; color:#111c33; gap:9px }
+.masthead nav { margin-left:clamp(30px,5vw,84px); gap:34px; height:100% }
+.masthead nav button { position:relative; height:100% }
+.masthead button:hover,.masthead [aria-current=page] { color:var(--blue) }
+.masthead [aria-current=page] { font-weight:600 }
+.masthead [aria-current=page]::after { content:''; position:absolute; bottom:-1px; width:100%; height:3px; background:var(--blue); border-radius:3px }
+.masthead b { color:var(--blue); font-size:12px; font-weight:600 }
+.actions { margin-left:auto; gap:24px; font-size:14px }
+.actions button { min-height:36px }
+.actions .full { width:36px; border:1px solid #dbe1ec }
+footer { margin-top:48px; padding:22px 0 32px; border-top:1px solid var(--border); font-size:13px; color:var(--muted) }
+footer button:hover { color:var(--blue) }
+.lab-heading { justify-content:flex-start; gap:24px; margin:27px 0 22px }
+.selector { display:flex; align-items:center; gap:10px; position:relative; border-radius:5px }
+.selector h1 { font-size:29px; line-height:1.4 }
+.selector select { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; font-size:17px }
+.selector:hover { color:var(--blue) }
+.lab-heading p { color:var(--muted); border-left:1px solid #cfd7e6; padding-left:23px; font-size:15px }
+.save { margin-left:auto; font-size:14px; background:white; border:1px solid #d3dae7; padding:9px 15px; color:var(--text) }
+.save:hover { color:var(--deep); border-color:var(--accent) }
+.workspace { display:grid; grid-template-columns:minmax(0,1fr) clamp(320px,27vw,365px); gap:20px; align-items:start }
+.panel { border-radius:16px; border:1px solid var(--border); background:white; box-shadow:0 2px 4px #10193303 }
+.visual { display:flex; flex-direction:column; padding:23px 25px 22px; align-self:stretch; min-width:0 }
+.graph-heading { flex-wrap:wrap }
+.legend,.legend span { display:flex; align-items:center }
+.legend { gap:16px; font-size:13px; color:var(--text); flex-wrap:wrap }
+.legend span { gap:7px }
+.key { display:inline-block; width:20px; border-top:3px solid var(--accent) }
+.key-1 { border-color:var(--other) }
+.key-2,.reference-key { border-top:2px dashed #586582 }
+[data-lab=normal] .key-1,[data-lab=integral] .key-1 { border:0; background:var(--accent); opacity:.4; height:12px; width:14px; border-radius:2px }
+[data-lab=limit] .key-1 { width:9px; height:9px; border:0; border-radius:50%; background:var(--accent) }
+[data-lab=lissajous] .key-1 { border-color:#009982 }
+[data-lab=lissajous] .key-2 { border-top:3px solid #e46829 }
+.plot { flex:1; position:relative; min-height:clamp(300px,39vh,455px); margin:19px 0 5px }
 .graph { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; user-select: none; font: 13px "Segoe UI",sans-serif; font-variant-numeric: tabular-nums }
 .graph text { fill: #64748f }
-.grid { stroke: #e8edf5; stroke-width: 1; stroke-dasharray: 4 4 }
+.grid { stroke: #e8edf5; stroke-width: 1; stroke-dasharray: none }
 .axis { stroke: #b9c5d8; stroke-width: 1.15 }
 .curve, .tangent, .secant { fill: none; stroke-linejoin: round; stroke-linecap: round }
 .curve { stroke: var(--accent); stroke-width: 3.2 }
@@ -97,7 +77,7 @@ main.shell { padding: 28px 0 40px }
 .chart-tools { margin: 4px 0 18px; color: var(--muted); font-size: 13px }
 .chart-tools span { display: inline-flex; align-items: center; gap: 7px }
 .run { color: var(--deep); background: var(--wash); padding: 7px 13px; font-weight: 600; gap: 5px }
-.run:hover { box-shadow: inset 0 0 0 1px var(--edge) }
+.run:hover { box-shadow: inset 0 0 0 1px var(--accent) }
 .readout { display: flex; align-items: center; justify-content: space-between; gap: 15px; border-radius: 13px; padding: 18px 22px; background: var(--wash); font-variant-numeric: tabular-nums }
 .readout div:first-child { display: flex; align-items: center; gap: 16px }
 .readout span { color: var(--deep); font-size: 15px; font-weight: 600; white-space: nowrap }
@@ -105,13 +85,18 @@ main.shell { padding: 28px 0 40px }
 .equation { color: var(--deep); font: italic 20px/1.5 Cambria,Georgia,serif; text-align: right }
 [data-lab="integral"] .equation, [data-lab="derivative"] .equation { font: 500 15px/1.5 "Segoe UI","Microsoft YaHei",sans-serif }
 
+[data-lab=lissajous] .equation { font:500 14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif }
+.chart-tools { margin:7px 0 15px }
+.comparison,.comparison div { display:flex; gap:14px; flex-wrap:wrap; align-items:center; justify-content:space-between }
+.comparison { margin-top:14px; font-size:13px; color:var(--text); line-height:1.8 }
+.comparison button,summary { color:var(--deep); font-weight:600; cursor:pointer }
 /* Controls */
-.controls { display: flex; flex-direction: column; padding: 25px 25px 24px }
+.controls { display: flex; flex-direction: column; padding: 23px 23px 22px }
 .controls-heading { margin-bottom: 20px }
 .controls h2 { display: flex; align-items: center; gap: 9px }
 .controls h2 svg { color: var(--accent) }
 .quiet { padding: 4px 6px; gap: 5px; font-size: 13px; color: #55647d }
-.fields { display: grid; gap: 11px }
+.fields { display: grid; gap: 14px }
 .control-head { display: flex; justify-content: space-between; align-items: center }
 .control-head label { color: #36475f; font-size: 14px; font-weight: 500 }
 .control-head i { margin-left: 3px; font: italic 17px Cambria,"Times New Roman",serif; color: #56637a }
@@ -132,7 +117,7 @@ input[type=range]::-webkit-slider-thumb {
 input[type=range]::-moz-range-thumb {
   width: 10px; height: 10px; border: 3px solid var(--accent); background: white; border-radius: 50%;
 }
-input[type=range]:active::-webkit-slider-thumb { box-shadow: 0 0 0 5px var(--edge) }
+input[type=range]:active::-webkit-slider-thumb { box-shadow: 0 0 0 5px var(--wash) }
 .presets { border-top: 1px solid #e8edf5; padding: 18px 0 22px; margin-top: 12px }
 .presets p { color: var(--text); font-weight: 500; margin-bottom: 11px }
 .presets > div, .options { display: flex; gap: 10px }
@@ -175,111 +160,187 @@ body:has(dialog[open]) { overflow: hidden }
 .entry-info { font-size: 13px; color: var(--text); line-height: 1.8 }
 .entry-info h3 { color: var(--ink) }
 .entry-info time { color: var(--muted) }
-.entry .thumbnail { width: 48px }
+.entry .thumbnail { width:54px; flex:none; color:var(--accent); border-radius:7px; background:var(--wash) }
+.entry .thumbnail svg { display:block; width:100% }
 .entry-actions { margin-left: auto }
 .danger { color: #b52b13 }
 .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); border-radius: 12px; padding: 12px 22px; background: #19273f; color: #fff; max-width: 90%; width: max-content; z-index: 5; pointer-events: none; box-shadow: 0 6px 20px #17233c24 }
 
-@media (max-width: 1120px) {
-  .shell { width: 94% }
-  .topic { min-height: 88px; gap: 13px; padding: 14px }
-  .thumbnail { width: 54px }
-  .topics, .workspace { gap: 14px }
-  .visual, .controls { padding: 21px }
-  .readout { padding: 15px }
-  .readout div:first-child { gap: 10px }
-  .readout strong { font-size: 27px }
-  .equation { font-size: 17px }
-  .legend { gap: 12px }
+.controls { align-self:stretch }
+.control-head { gap:8px }
+.control-head label { line-height:1.3 }
+.number { flex-shrink:0 }
+.presets .secondary { white-space:nowrap }
+.presets > div { gap:7px }
+.presets p { font-size:14px }
+.lesson { display:grid; grid-template-columns:1fr 1fr; gap:6%; margin:36px 10px; line-height:1.85; font-size:15px; color:var(--text) }
+.lesson h2 { color:var(--ink); margin-bottom:14px; font-size:20px }
+.lesson ol { padding-left:22px }
+.lesson li { padding-left:6px; margin:9px 0 }
+.lesson li::marker { color:var(--deep); font-weight:600 }
+.lesson details { margin-top:18px }
+.formula { font:italic 21px/1.5 Cambria,"Times New Roman",serif; color:var(--deep); margin:0 0 8px; white-space:normal }
+.caveat { color:var(--muted); margin-top:12px; font-size:14px }
+.danger { color:#b42130 }
+:fullscreen .shell { width:95%; max-width:1640px }
+:fullscreen .plot { min-height:clamp(300px,47vh,700px) }
+:fullscreen .graph text { font-size:16px; fill:#354666 }
+:fullscreen .control-head label,:fullscreen .number,:fullscreen .legend { font-size:16px }
+
+@media(max-width:1120px) {
+  .shell { width:94% }
+  .workspace { grid-template-columns:minmax(0,1fr) 294px; gap:14px }
+  .controls,.visual { padding:19px }
+  .readout { padding:14px 15px; flex-wrap:wrap; gap:6px 14px }
+  .readout strong { font-size:26px }
+  .readout div:first-child { gap:10px }
+  .legend { gap:12px }
+  .options .secondary { min-width:58px; padding:6px 11px }
+  .quiz { padding:19px }
 }
-@media (max-width: 960px) {
-  .topics { gap: 10px; margin-bottom: 16px }
-  .topic { gap: 9px; padding: 12px; min-height: 78px }
-  .topic > span { font-size: 16px }
-  .topic small { font-size: 11px }
-  .thumbnail { width: 43px }
-  .workspace { grid-template-columns: minmax(0,1fr) 290px }
-  .graph-heading, .readout { flex-direction: column; align-items: flex-start; gap: 7px }
-  .quiz { margin-top: 16px; padding: 20px }
-  .options .secondary { min-width: 58px; padding: 6px 10px }
+@media(max-width:960px) {
+  .masthead nav { gap:22px }
+  .graph-heading { gap:8px }
+  .quiz-top { flex-wrap:wrap }
+  .question { min-width:72% }
+  .options { padding-left:60px; flex-wrap:wrap }
+  .lab-heading { gap:16px }
+  .lab-heading p { padding-left:16px }
+  .legend { font-size:12px }
+  .chart-tools { font-size:12px }
+  .lesson { gap:4% }
 }
-@media (max-width: 800px) {
-  .shell { width: calc(100% - 32px) }
-  .masthead .shell { height: 64px }
-  .actions { gap: 4px }
-  .actions button { padding: 9px }
-  .subtitle { display: none }
-  main.shell { padding-top: 18px }
-  .topics { grid-template-columns: repeat(2,1fr) }
-  .topic { min-height: 68px; gap: 15px; padding: 9px 16px }
-  .topic small { font-size: 12px }
-  .thumbnail { width: 52px; height: 40px }
-  .workspace { grid-template-columns: 1fr }
-  .graph-heading, .readout { flex-direction: row; align-items: center; gap: 10px }
-  .plot { min-height: clamp(230px,48vw,320px); margin-top: 10px }
-  .chart-tools { margin-bottom: 12px }
-  .fields { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 28px }
-  .quiz-top { flex-wrap: wrap; gap: 12px }
-  .options { width: 100%; padding-left: 56px }
-  .options button { flex: 1 }
-  .bulb { align-self: flex-start }
+@media(max-width:820px) {
+  .workspace { grid-template-columns:1fr }
+  .fields { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 26px }
+  .presets { padding:13px 0 16px }
+  .plot { min-height:clamp(290px,38vh,385px) }
+  .actions { gap:14px }
+  .masthead .shell { font-size:14px; height:63px }
+  .identity { font-size:22px }
+  .identity svg { width:32px }
+  .concept { margin-bottom:16px }
+  .lab-heading p { font-size:14px }
+  .selector h1 { font-size:24px }
+  .legend { font-size:13px }
+  .lesson { grid-template-columns:1fr; gap:24px }
 }
-@media (max-width: 570px) {
-  .identity { gap: 6px }
-  .identity svg { width: 35px }
-  .wordmark { font-size: 21px }
-  .actions { gap: 3px }
-  .actions span { display: none }
-  .actions button, .actions .full { min-width: 38px; min-height: 40px; margin: 0; padding: 6px; gap: 2px }
-  .actions .full { border: none }
-  .topics { gap: 8px; margin-bottom: 12px }
-  .topic { padding: 8px 10px; min-height: 62px; border-radius: 11px; gap: 9px }
-  .thumbnail { width: 36px; height: 35px }
-  .topic > span { font-size: 15px; letter-spacing: 0 }
-  .topic small { font-size: 10px; letter-spacing: 0 }
-  .workspace { gap: 12px }
-  .panel { padding: 17px 15px; border-radius: 15px }
-  h2 { font-size: 16px }
-  .legend { gap: 10px; font-size: 11px }
-  .legend span { gap: 5px }
-  .key { width: 13px }
-  .graph { font-size: 11px }
-  .chart-tools { font-size: 12px }
-  .run { padding: 8px }
-  .readout { padding: 12px 13px; display: block }
-  .readout div:first-child { justify-content: space-between }
-  .readout strong { font-size: 24px }
-  .readout span { font-size: 14px }
-  .equation { font-size: 16px; text-align: left; margin-top: 4px }
-  .fields { column-gap: 20px }
-  .control-head label { font-size: 13px }
-  .control-head i { font-size: 15px; margin-left: 0 }
-  .number { width: 58px; font-size: 16px }
-  .controls-heading { margin-bottom: 14px }
-  .quiz { margin-top: 12px }
-  .options { padding-left: 0; gap: 7px }
-  .options .secondary, .secondary { min-height: 40px }
-  .modal-body { padding: 18px }
+@media(max-width:680px) {
+  .shell { width:calc(100% - 32px) }
+  .masthead nav { margin-left:auto; gap:20px }
+  .masthead nav span, .actions span,.masthead nav button:first-child .icon { display:none }
+  .masthead nav button { gap:3px }
+  .masthead nav button:nth-child(2),.actions button { min-width:29px }
+  .masthead .full { border:none; width:28px }
+  .actions { margin-left:12px; gap:12px }
+  .lab-heading { flex-wrap:wrap; gap:6px; margin:16px 0 }
+  .lab-heading p { width:100%; order:3; border:0; padding:0 }
+  .save { padding:8px 10px; font-size:13px }
+  .panel { border-radius:13px }
+  .controls,.visual,.quiz { padding:16px }
+  .readout { display:block }
+  .readout div:first-child { justify-content:space-between }
+  .readout strong { font-size:24px }
+  .equation { text-align:left; margin-top:4px; font-size:17px }
+  .graph { font-size:11px }
+  .legend { font-size:12px; gap:8px }
+  .legend span { gap:4px }
+  .key { width:15px }
+  .graph-heading h2,.controls h2 { font-size:16px }
+  .plot { margin:9px 0 3px; min-height:clamp(224px,30vh,310px) }
+  [data-lab=lissajous] .plot { min-height:340px }
+  .chart-tools { margin:2px 0 12px; flex-wrap:wrap; gap:4px }
+  .chart-tools span { gap:4px }
+  .run { padding:8px }
+  .controls-heading { margin-bottom:12px }
+  .control-head label { font-size:13px }
+  .control-head i { font-size:15px; margin:0 }
+  .fields { column-gap:18px }
+  .number { width:52px; font-size:13px }
+  .options { width:100%; padding:0; gap:6px }
+  .options button { flex:1; white-space:nowrap }
+  .quiz-top { gap:12px }
+  .bulb { width:32px; height:32px }
+  .options .secondary,.presets .secondary { padding:6px 5px; min-height:38px; font-size:13px }
+  .lesson { margin:24px 3px }
+  .modal-body { padding:17px }
+  footer { margin-top:30px; font-size:12px }
+  .toast { font-size:14px; padding:11px 14px }
 }
-@media (max-width: 405px) {
-  .topic small { display: none }
-  .topic { min-height: 54px }
-  .fields { grid-template-columns: 1fr; gap: 7px }
-  .control-head label { font-size: 14px }
-  .number { width: 73px }
+@media(max-width:490px) {
+  .fields { grid-template-columns:1fr; gap:8px }
+  .number { width:70px; font-size:14px }
+  .control-head label { font-size:14px }
+  .control-head i { font-size:17px }
+  .control input[type=range] { margin:13px 0 10px }
+  .legend { width:100%; flex-wrap:wrap; gap:7px 12px }
+  .selector { gap:5px }
 }
-@media (max-height: 830px) and (min-width: 961px) {
-  .masthead .shell { height: 63px }
-  main.shell { padding: 18px 0 28px }
-  .topics { margin-bottom: 16px }
-  .topic { min-height: 77px; padding-block: 11px }
-  .visual, .controls { padding-block: 18px }
-  .controls-heading { margin-bottom: 12px }
-  .fields { gap: 5px }
-  .presets { padding: 12px 0 16px; margin-top: 8px }
-  .chart-tools { margin-bottom: 12px }
-  .plot { min-height: 251px; margin-top: 10px }
-  .readout { padding-block: 13px }
-  .quiz { margin-top: 16px; padding-block: 16px }
+@media(max-width:380px) {
+  .shell { width:calc(100% - 20px) }
+  .masthead nav { gap:9px }
+  .actions { gap:3px; margin-left:4px }
+  .masthead nav b { display:none }
+  .identity { font-size:19px; gap:4px }
+  .identity svg { width:27px }
+  .chart-tools span .icon { display:none }
+  .chart-tools .run { padding:7px; gap:3px }
+  .visual,.controls,.quiz { padding:13px }
+  .quiz-top { gap:9px }
 }
-@media (prefers-reduced-motion: reduce) { button { transition: none } }
+@media(prefers-reduced-motion:reduce) { *,*::after,*::before { transition:none !important } }
+
+.graph { cursor:crosshair; touch-action:pan-y }
+.graph .probe text,:fullscreen .graph .probe text { font:13px "Segoe UI","Microsoft YaHei",sans-serif; fill:white }
+[data-lab=limit] .primary { background:var(--deep) }
+[data-lab=derivative] .reference-key { border-top:2px dotted #69758a }
+.motion-note { margin:0 0 14px; color:var(--muted); font-size:13px; line-height:1.75 }
+.scope-player button:disabled { opacity:.58; cursor:default }
+@media(max-width:680px) {
+  .visual { padding:13px }
+  .plot { margin-top:6px }
+  [data-lab=lissajous] .plot { min-height:clamp(280px,35vh,320px) }
+  .controls { padding:13px 14px }
+  .readout { padding:10px 12px }
+  .chart-tools span .icon { display:none }
+  .controls-heading { margin-bottom:9px }
+  .control input[type=range] { margin:14px 0 12px }
+  .fields { gap:9px 16px }
+  [data-lab=lissajous] .equation { font-size:13px }
+  [data-lab=lissajous] .presets .secondary { font-size:12px; padding:5px 1px }
+}
+@media(min-width:365px) and (max-width:490px) {
+  [data-lab=normal] .fields,[data-lab=integral] .fields { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  [data-lab=normal] .number,[data-lab=integral] .number { width:47px }
+  [data-lab=integral] .control:last-child { grid-column:span 2 }
+}
+.tutorial { margin-left:auto; color:var(--deep); font-size:14px; padding:9px 12px }
+.tutorial:hover,.tutorial[aria-expanded=true] { background:var(--wash) }
+.lab-heading .save { margin-left:0 }
+.guide-step,.guide-step div { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
+.guide-step { margin:-6px 0 14px; padding:10px 17px; background:var(--wash); color:var(--ink); font-size:14px; line-height:1.6; border-radius:12px }
+.guide-step p { flex:1 1 340px }
+.guide-step b { color:var(--deep); margin-right:16px }
+.guide-step div { margin-left:auto; font-size:13px; color:var(--deep) }
+.guide-step button { padding:6px 10px; background:white; font-weight:600 }
+.guide-step button:hover { box-shadow:0 0 0 1px var(--deep) }
+.formula { font:20px/1.5 "Cambria Math",serif; display:flex; gap:6px 18px; flex-wrap:wrap; padding:4px 0 10px }
+@media(max-width:960px) {
+  .lab-heading { flex-wrap:wrap; gap:8px }
+  .lab-heading p { border:0; order:3; flex-basis:100%; padding:0 }
+  .tutorial { padding:9px; font-size:13px }
+}
+@media(max-width:490px) {
+  .guide-step { padding:12px; font-size:13px }
+  .guide-step div { gap:6px }
+  .guide-step button { padding:7px; font-size:12px }
+  .lab-heading { gap:5px }
+  .selector h1 { font-size:22px }
+  .tutorial,.save { padding:8px; gap:4px }
+  .formula { font-size:18px }
+}
+@media(max-width:370px) {
+  .tutorial .icon,.save .icon { display:none }
+}
+.equation small { display:block; margin-top:2px; font:13px/1.4 "Segoe UI","Microsoft YaHei",sans-serif }
+.graph:focus-visible { outline:2px solid var(--accent); outline-offset:2px }

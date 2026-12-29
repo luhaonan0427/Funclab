@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { findLab, validRecord } from '../experiments/index.ts'
 import { MAX_RECORDS, parseRecords, type Snapshot } from '../records.ts'
-import { Icon, Thumbnail } from './Icons.tsx'
+import { Illustration } from './Illustration.tsx'
+import { Icon } from './Icons.tsx'
 
 const key = 'funclab.records.v1'
 
@@ -43,7 +44,7 @@ export function Records({ records, restore, remove }: Props) {
       const data = lab.graph(record.params)
       return <div key={record.id} className="entry" data-lab={record.lab}>
         <div className="entry-info">
-          <Thumbnail id={lab.id}/>
+          <span className="thumbnail"><Illustration id={lab.id}/></span>
           <div>
             <h3>{lab.name} · {data.result}</h3>
             <div>{lab.fields.map(f=>f.symbol+' = '+record.params[f.key]).join('，')}</div>
