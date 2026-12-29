@@ -1,4 +1,9 @@
 const paths = {
+  function:'M3 16c3 0 4-9 7-9s4 10 7 10 3-6 5-7M4 3v18h17',
+  plus:'M4 12h16M12 4v16',
+  minus:'M4 12h16',
+  fit:'M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M8 12h8m-4-4v8',
+  switch:'M4 8h16l-4-4m4 12H4l4 4',
   arrow: 'M4 12h16m-6-6 6 6-6 6',
   diagonal: 'M5 19 19 5m-12 0h12v12',
   grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',

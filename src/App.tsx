@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { labs, findLab } from './experiments/index.ts'
 import type { Params } from './experiments/model.ts'
 import { MAX_RECORDS, type Snapshot } from './records.ts'
@@ -7,10 +7,15 @@ import { Home } from './components/Home.tsx'
 import { Workbench } from './components/Workbench.tsx'
 import { Modal } from './components/Modal.tsx'
 import { Records, readRecords, writeRecords } from './components/Records.tsx'
+import { FreePlot } from './plot/FreePlot.tsx'
+import { drawing, isPlotView } from './plot/drawing.ts'
+import { baseFormula, calculus, calculusLab } from './plot/calculusLab.ts'
+import { initialFormula } from './plot/catalog.ts'
 
 // Hash links work on Pages subpaths as well as in the offline file.
 function labFromUrl() {
-  return findLab(window.location.hash.slice(1))?.id ?? 'home'
+  const key = window.location.hash.slice(1)
+  return key==='plot' ? key : findLab(key)?.id ?? 'home'
 }
 
 function App() {
@@ -21,7 +26,14 @@ function App() {
   const [toast, setToast] = useState('')
   const [pins, setPins] = useState<Record<string, Params|undefined>>({})
   const [full, setFull] = useState(false)
-  const lab = findLab(id)
+  const [formulas,setFormulas] = useState<Record<string,string>>({})
+  const [sketch,setSketch] = useState(()=>drawing('sin(x)'))
+  const [revision,setRevision] = useState(0)
+  const formula = formulas[id] ?? baseFormula
+  const lab = useMemo(()=>{
+    const base = findLab(id)
+    return base && calculusLab(base,formula)
+  },[id,formula])
   const params = all[id]
   const { items, warning } = history
   useEffect(()=>{
@@ -34,10 +46,10 @@ function App() {
     return ()=>window.removeEventListener('hashchange', navigate)
   },[])
   useEffect(()=>{
-    document.title = (lab?.name ?? '交互科学实验室') + ' · FuncLab'
+    document.title = (id==='plot'?'自由绘图':lab?.name ?? '交互科学实验室') + ' · FuncLab'
     window.scrollTo(0,0)
     document.querySelector<HTMLElement>('main')?.focus({preventScroll:true})
-  },[lab])
+  },[id])
   useEffect(()=>{
     if(!toast) return
     const timer = setTimeout(()=>setToast(''), 2800)
@@ -64,8 +76,34 @@ function App() {
     setId(next)
     window.location.hash = next==='home'?'':next
   }
+  function openDrawing(source?:string) {
+    if(source) {
+      setSketch(drawing(source))
+      setRevision(v=>v+1)
+    }
+    go('plot')
+  }
+  function applyFunction(target:string,source:string,restored?:Params) {
+    const nextLab=calculusLab(findLab(target)!,source)
+    setFormulas(prev=>({...prev,[target]:source}))
+    setPins(prev=>({...prev,[target]:undefined}))
+    setRevision(v=>v+1)
+    go(target,restored ?? nextLab.initial)
+  }
+  function restore(record:Snapshot) {
+    if (record.lab==='plot' && record.formula && isPlotView(record.params)) {
+      setSketch({formula:record.formula,view:record.params})
+      setRevision(v=>v+1)
+      go('plot')
+    } else if(calculus(record.lab)) {
+      applyFunction(record.lab,record.formula??baseFormula,record.params)
+    } else go(record.lab,record.params)
+  }
   function save() {
-    const record: Snapshot = { id: crypto.randomUUID?.() ?? String(Date.now()), createdAt: Date.now(), lab:id, params }
+    const record: Snapshot = { id: crypto.randomUUID?.() ?? String(Date.now()), createdAt: Date.now(), lab:id,
+      params:id==='plot'?sketch.view:params }
+    if (id==='plot') record.formula=sketch.formula
+    else if (calculus(id) && formula!==baseFormula) record.formula=formula
     const result = writeRecords([record, ...items].slice(0, MAX_RECORDS))
     setHistory(result)
     setToast(result.warning || '已保存到实验记录')
@@ -75,7 +113,8 @@ function App() {
       <div className="shell">
         <button className="identity" aria-label="FuncLab 首页" onClick={()=>go('home')}><Logo/>FuncLab</button>
         <nav aria-label="主导航">
-          <button aria-current={lab?undefined:'page'} onClick={()=>go('home')}><Icon name="grid" size={17}/>实验目录</button>
+          <button aria-current={id==='home'?'page':undefined} onClick={()=>go('home')}><Icon name="grid" size={17}/>实验目录</button>
+          <button className="plot-nav" aria-current={id==='plot'?'page':undefined} onClick={()=>openDrawing()}><Icon name="function" size={18}/>自由绘图</button>
           <button aria-label="实验记录" onClick={()=>setModal('history')}>
             <Icon name="history"/><span>实验记录</span>
             {items.length>0 && <b>{items.length}</b>}
@@ -90,7 +129,10 @@ function App() {
       </div>
     </header>
     <main className="shell" tabIndex={-1}>
-      {lab?<Workbench key={id} lab={lab} params={params} go={go} blocked={!!modal}
+      {id==='plot'?<FreePlot key={revision} sketch={sketch} update={setSketch} save={save} send={target=>applyFunction(target,sketch.formula)}/>
+        :lab?<Workbench key={id+revision} lab={lab} params={params} go={go} blocked={!!modal}
+        formula={calculus(id)?formula:undefined} applyFormula={source=>applyFunction(id,source)}
+        plot={()=>openDrawing(calculus(id)?formula:initialFormula(id,params))}
         update={next=>setAll(previous=>({...previous,[id]:next}))}
         pin={pins[id]} setPin={pin=>setPins({...pins,[id]:pin})} save={save}/>:<Home go={go}/>}
       {warning && <p className="warning" role="status">{warning}</p>}
@@ -99,10 +141,11 @@ function App() {
 
     {modal==='history' && <Modal title="实验记录" close={()=>setModal(null)}>
       {warning && <p className="warning">{warning}</p>}
-      <Records records={items} restore={record=>go(record.lab,record.params)} remove={recordId=>setHistory(writeRecords(items.filter(r=>r.id!==recordId)))}/>
+      <Records records={items} restore={restore} remove={recordId=>setHistory(writeRecords(items.filter(r=>r.id!==recordId)))}/>
     </Modal>}
     {modal==='guide' && <Modal title="使用指南" close={()=>setModal(null)}>
       <div className="instructions">
+        <h3>自由绘图与切换函数</h3><p>打开「自由绘图」，输入 sin(x) 等公式，按回车绘制。可把公式送入导数或定积分，也可以直接在这两个实验中点「切换函数」。自定义模式使用数值近似，选择二次函数 x² 可回到原来的课堂引导。</p>
         <h3>01　选一个实验</h3><p>在目录浏览五个实验，或从实验标题旁切换。「实验引导」会检查当前参数是否符合每一步的目标。切换时会保留本次打开后各实验的参数。「重置」只恢复当前主题的默认值。精选入口会带入预览的频率和初相，细线展示相邻初相，预览横向放大。</p>
         <h3>02　调整参数，观察图形</h3><p>拖动实心点、轨迹或滑块，也可以点击数值框输入，按回车确认。选中滑块后用方向键微调。点图可读取函数值。「动态演示」和「扫描初相」会从起始示例开始连续改变参数，手动调节可停止。</p>
         <h3>03　固定对照</h3><p>固定当前结果后，改变一个参数。灰色虚线标出对照，读数下方保留原参数。可以恢复或清除。刷新后对照消失。</p>

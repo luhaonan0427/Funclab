@@ -8,6 +8,8 @@ import { Chart } from './Chart.tsx'
 import { Scope } from './Scope.tsx'
 import { Formula } from './Formula.tsx'
 import { Quiz } from './Quiz.tsx'
+import { FunctionDialog } from '../plot/FunctionInput.tsx'
+import { baseFormula } from '../plot/calculusLab.ts'
 
 type Props = {
   lab: Experiment
@@ -18,10 +20,15 @@ type Props = {
   setPin: (p?:Params)=>void
   blocked: boolean
   save: ()=>void
+  formula?:string
+  applyFormula: (source:string)=>void
+  plot: ()=>void
 }
 
-export function Workbench({ lab, params, go, update, pin, setPin, blocked, save }:Props) {
+export function Workbench({ lab, params, go, update, pin, setPin, blocked, save, formula, applyFormula, plot }:Props) {
   const { id } = lab
+  const custom = !!formula && formula!==baseFormula
+  const [picker,setPicker]=useState(false)
   const graph = lab.graph(params)
   const reference = pin && lab.graph(pin)
   const lesson = lessons[id]
@@ -80,8 +87,9 @@ export function Workbench({ lab, params, go, update, pin, setPin, blocked, save 
             {labs.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
         </div>
-        <p>{lesson.question}</p>
-        <button className="tutorial" aria-expanded={!!task} onClick={()=>{setStart(null);setStep(task?-1:0)}}><Icon name="book" size={16}/>实验引导</button>
+        <p>{custom ? (id==='integral'?'改变积分区间，观察正负面积如何相抵。':'移动切点，比较割线与切线的斜率。') : lesson.question}</p>
+        {custom?<button className="tutorial" onClick={()=>applyFormula(baseFormula)}>返回 x² 示例</button>
+          :<button className="tutorial" aria-expanded={!!task} onClick={()=>{setStart(null);setStep(task?-1:0)}}><Icon name="book" size={16}/>实验引导</button>}
         <button className="save" onClick={()=>{setStart(null);save()}}><Icon name="save" size={17}/>保存实验</button>
       </div>
       {task && <section className="guide-step" aria-label="实验引导">
@@ -94,7 +102,11 @@ export function Workbench({ lab, params, go, update, pin, setPin, blocked, save 
         </div>
       </section>}
       <div className="workspace">
-        <section className="visual panel" aria-labelledby="graph-title">
+        <section className={'visual panel'+(custom?' custom-graph':'')} aria-labelledby="graph-title">
+          {formula && <div className="current-function">
+            <span><i>f(x)</i> = {formula===baseFormula?'x²':formula}</span>
+            <button onClick={()=>{setStart(null);setPicker(true)}}><Icon name="switch" size={17}/>切换函数</button>
+          </div>}
           <div className="between graph-heading">
             <h2 id="graph-title">{lab.title}</h2>
             <div className="legend">
@@ -104,14 +116,16 @@ export function Workbench({ lab, params, go, update, pin, setPin, blocked, save 
           </div>
           <div className="plot">{scope
             ?<Scope halt={blocked || playing} params={params} change={drag} reference={pin}/>
-            :<Chart data={graph} title={lab.title} change={drag} reference={reference}/>}
+            :<Chart data={graph} title={lab.title} change={drag} reference={reference} custom={custom}/>}
           </div>
           <div className="chart-tools between">
-            <span><Icon name="drag" size={16}/>{scope?'横拖改初相，点波形取时':'拖动实心点，点图读数'}</span>
+            {scope?<span><Icon name="drag" size={16}/>横拖改初相，点波形取时</span>:
+              <button className="quiet open-plot" onClick={plot}><Icon name="function" size={17}/>{formula?'带入自由绘图':'在自由绘图中打开'}</button>}
             <button className="run" onClick={()=>{ setError('');setStart(playing?null:params) }}>
               <Icon name={playing?'pause':'play'} size={16}/>{playing?'停止演示':scope?'扫描初相':'动态演示'}
             </button>
           </div>
+          {graph.notice && <p className="formula-error" role="status">{graph.notice}</p>}
           <div className="readout">
             <div><span>{graph.label}</span><strong aria-live={playing?'off':'polite'}>{graph.result}</strong></div>
             <div className="equation">{graph.detail}
@@ -143,11 +157,17 @@ export function Workbench({ lab, params, go, update, pin, setPin, blocked, save 
             </div>
           </div>
           {scope && <p className="motion-note">时间按 1/8 倍速播放。扫描初相时，只改变水平方向的起始角度。</p>}
-          {lab.fields.length <= 2 && <p className="concept">{lab.concept}</p>}
+          {(custom || lab.fields.length <= 2) && <p className="concept">{lab.concept}</p>}
           <button className="primary" onClick={()=>{setStart(null);setPin(params)}}><Icon name="pin" size={17}/>{pin?'更新对照':'固定对照'}</button>
         </section>
       </div>
 
+      {picker && formula && <FunctionDialog formula={formula} apply={applyFormula} close={()=>setPicker(false)}/>}
+      {custom?<div className="numerics-note">
+        {id==='integral'?'中点和与数值积分都属于近似计算。注意检查函数在整个闭区间上的定义域。':
+          '切线斜率通过左右差商估算。尖点或剧烈振荡处的结果可能不可靠。'}
+        快速振荡和很窄的间断可能被采样遗漏。
+      </div>:<>
       <Quiz lab={lab}/>
       <section className="lesson">
         <div><h2>动手试一试</h2>
@@ -158,5 +178,6 @@ export function Workbench({ lab, params, go, update, pin, setPin, blocked, save 
           <p>{lesson.why}</p><p className="caveat">{lesson.caveat}</p>
         </div>
       </section>
+      </>}
   </>
 }

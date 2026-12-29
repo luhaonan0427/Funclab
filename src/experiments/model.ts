@@ -28,6 +28,7 @@ export type Graph = {
   bars?: { a: number; b: number; n: number }
   points: Marker[]
   result: string
+  notice?: string
   detail: string
   label: string
 }

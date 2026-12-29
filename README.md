@@ -1,8 +1,8 @@
 # FuncLab · 交互科学实验室
 
-本地 0.2.0 预览版基于提交 `9862432`。本次未发布到线上。体验新版请从预览包解压后双击 `dist/index.html`，或在含新版源文件的目录启动。下列线上地址与二维码指向已发布版本。
+[打开在线实验室](https://luhaonan0427.github.io/Funclab/) · [自由绘图](https://luhaonan0427.github.io/Funclab/#plot) · [手机扫码](docs/funclab-qr.png) · [查看发布状态](https://github.com/luhaonan0427/Funclab/actions/workflows/pages.yml)
 
-[打开在线实验室](https://luhaonan0427.github.io/Funclab/) · [手机扫码](docs/funclab-qr.png) · [查看发布状态](https://github.com/luhaonan0427/Funclab/actions/workflows/pages.yml)
+在「自由绘图」中选择 12 个常用函数之一，或输入 `sin(2x)+x` 按回车。点击「研究导数」，将切点调到 0，观察斜率如何接近 3。也可以在导数、定积分页直接点「切换函数」。自定义模式用数值近似，适用于支持的单变量实函数，详见[输入说明与限制](docs/manual.md#自由绘图与切换函数)。
 
 面向课堂演示与课后自学的五个实验，涵盖概率统计、微积分和振动。首页切换频率比，进入利萨如实验观察轨迹与分量波形。打开「实验引导」或「固定对照」，观察参数如何影响图形与数值，完成预测题，再保存一组实验供下次复现。纯前端运行，无需账号、外部 API、数据库或密钥。
 
@@ -16,7 +16,7 @@
 
 **课堂离线演示**　解压包含构建产物的预览包后，直接双击 `dist/index.html`。仓库首页的「Download ZIP」下载的是源码，需要按下列步骤构建。根目录的 `index.html` 是开发入口。
 
-**从源码开始**　使用 Node.js 24 LTS、npm 和现代浏览器。首次安装通常需要联网。使用预览包时，在解压后的项目根目录中运行以下命令。直接克隆远程主分支只会取得已发布的源码。
+**从源码开始**　使用 Node.js 24 LTS、npm 和现代浏览器。首次安装通常需要联网。在项目根目录中运行以下命令。
 
 ```sh
 npm ci
@@ -56,6 +56,7 @@ src/
   components/      目录、实验台、SVG、MathML、控件与练习
   experiments/     实验定义、参数约束、预设和讲解
   math/            纯数学函数
+  plot/            自由绘图、函数选择器与自定义微积分实验
   lessons.ts       五组引导任务、解释和拓展思考
   records.ts       本地记录解析
   style.css        响应式布局及主题色

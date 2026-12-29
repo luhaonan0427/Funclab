@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { findLab, validRecord } from '../experiments/index.ts'
+import { findLab } from '../experiments/index.ts'
+import { calculusLab } from '../plot/calculusLab.ts'
+import { validSnapshot } from '../plot/snapshots.ts'
 import { MAX_RECORDS, parseRecords, type Snapshot } from '../records.ts'
 import { Illustration } from './Illustration.tsx'
 import { Icon } from './Icons.tsx'
@@ -8,7 +10,7 @@ const key = 'funclab.records.v1'
 
 export function readRecords() {
   try {
-    const { items, invalid } = parseRecords(localStorage.getItem(key), validRecord)
+    const { items, invalid } = parseRecords(localStorage.getItem(key), validSnapshot)
     return { items, warning: invalid ? '已跳过损坏或不兼容的记录。' : '' }
   } catch {
     return { items: [], warning: '当前浏览器禁止本地存储，记录仅在本次打开时保留。' }
@@ -40,14 +42,16 @@ export function Records({ records, restore, remove }: Props) {
       <p>调好参数后，选择「保存实验」即可在这里恢复。</p>
     </div>}
     {records.map(record=>{
-      const lab = findLab(record.lab)!
-      const data = lab.graph(record.params)
+      const base = findLab(record.lab)
+      const lab = base && calculusLab(base,record.formula)
+      const name = lab?.name ?? '自由绘图'
       return <div key={record.id} className="entry" data-lab={record.lab}>
         <div className="entry-info">
-          <span className="thumbnail"><Illustration id={lab.id}/></span>
+          <span className="thumbnail">{lab?<Illustration id={lab.id}/>:<Icon name="function"/>}</span>
           <div>
-            <h3>{lab.name} · {data.result}</h3>
-            <div>{lab.fields.map(f=>f.symbol+' = '+record.params[f.key]).join('，')}</div>
+            <h3>{name}{lab && ' · '+lab.graph(record.params).result}</h3>
+            {record.formula && <div>f(x) = {record.formula}</div>}
+            {lab && <div>{lab.fields.map(f=>f.symbol+' = '+record.params[f.key]).join('，')}</div>}
             <time>{new Date(record.createdAt).toLocaleString('zh-CN',{hour12:false})}</time>
           </div>
         </div>
@@ -57,7 +61,7 @@ export function Records({ records, restore, remove }: Props) {
             <button className="secondary danger" onClick={()=>{remove(record.id);setConfirm(null)}}>确认删除</button>
           </> : <>
             <button className="secondary" onClick={()=>restore(record)}>恢复</button>
-            <button className="icon-btn" aria-label={'删除'+lab.name+'记录'} onClick={()=>setConfirm(record.id)}><Icon name="trash" /></button>
+            <button className="icon-btn" aria-label={'删除'+name+'记录'} onClick={()=>setConfirm(record.id)}><Icon name="trash" /></button>
           </>}
         </div>
       </div>
