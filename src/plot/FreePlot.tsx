@@ -12,7 +12,7 @@ type Props = {
   sketch: Drawing
   update: (sketch: Drawing)=>void
   save: ()=>void
-  send: (target:'derivative'|'integral')=>void
+  send: (target:'limit'|'derivative'|'integral')=>void
 }
 
 function RangeDialog({view, change, close}: {view:Bounds; change:(b:Bounds, fit:boolean)=>void; close:()=>void}) {
@@ -99,6 +99,7 @@ export function FreePlot({sketch,update,save,send}: Props) {
         </div>
         <div className="plot-send">
           <span>用当前函数做实验</span>
+          <button className="secondary" disabled={pending} onClick={()=>send('limit')}>研究极限<Icon name="arrow" size={16}/></button>
           <button className="secondary" disabled={pending} onClick={()=>send('derivative')}>研究导数<Icon name="arrow" size={16}/></button>
           <button className="secondary" disabled={pending} onClick={()=>send('integral')}>研究定积分<Icon name="arrow" size={16}/></button>
         </div>

@@ -26,10 +26,10 @@ function App() {
   const [toast, setToast] = useState('')
   const [pins, setPins] = useState<Record<string, Params|undefined>>({})
   const [full, setFull] = useState(false)
-  const [formulas,setFormulas] = useState<Record<string,string>>({})
+  const [formulas,setFormulas] = useState<Record<string,string|undefined>>({})
   const [sketch,setSketch] = useState(()=>drawing('sin(x)'))
   const [revision,setRevision] = useState(0)
-  const formula = formulas[id] ?? baseFormula
+  const formula = formulas[id]
   const lab = useMemo(()=>{
     const base = findLab(id)
     return base && calculusLab(base,formula)
@@ -83,7 +83,9 @@ function App() {
     }
     go('plot')
   }
-  function applyFunction(target:string,source:string,restored?:Params) {
+  function applyFunction(target:string,source?:string,restored?:Params) {
+    // An explicit limit formula, even sin(x)/x, enables a movable approach point.
+    if (target!=='limit' && source===baseFormula) source=undefined
     const nextLab=calculusLab(findLab(target)!,source)
     setFormulas(prev=>({...prev,[target]:source}))
     setPins(prev=>({...prev,[target]:undefined}))
@@ -96,14 +98,14 @@ function App() {
       setRevision(v=>v+1)
       go('plot')
     } else if(calculus(record.lab)) {
-      applyFunction(record.lab,record.formula??baseFormula,record.params)
+      applyFunction(record.lab,record.formula,record.params)
     } else go(record.lab,record.params)
   }
   function save() {
     const record: Snapshot = { id: crypto.randomUUID?.() ?? String(Date.now()), createdAt: Date.now(), lab:id,
       params:id==='plot'?sketch.view:params }
     if (id==='plot') record.formula=sketch.formula
-    else if (calculus(id) && formula!==baseFormula) record.formula=formula
+    else if (formula) record.formula=formula
     const result = writeRecords([record, ...items].slice(0, MAX_RECORDS))
     setHistory(result)
     setToast(result.warning || '已保存到实验记录')
@@ -131,8 +133,8 @@ function App() {
     <main className="shell" tabIndex={-1}>
       {id==='plot'?<FreePlot key={revision} sketch={sketch} update={setSketch} save={save} send={target=>applyFunction(target,sketch.formula)}/>
         :lab?<Workbench key={id+revision} lab={lab} params={params} go={go} blocked={!!modal}
-        formula={calculus(id)?formula:undefined} applyFormula={source=>applyFunction(id,source)}
-        plot={()=>openDrawing(calculus(id)?formula:initialFormula(id,params))}
+        formula={formula} applyFormula={source=>applyFunction(id,source)}
+        plot={()=>openDrawing(formula??initialFormula(id,params))}
         update={next=>setAll(previous=>({...previous,[id]:next}))}
         pin={pins[id]} setPin={pin=>setPins({...pins,[id]:pin})} save={save}/>:<Home go={go}/>}
       {warning && <p className="warning" role="status">{warning}</p>}
@@ -145,7 +147,7 @@ function App() {
     </Modal>}
     {modal==='guide' && <Modal title="使用指南" close={()=>setModal(null)}>
       <div className="instructions">
-        <h3>自由绘图与切换函数</h3><p>打开「自由绘图」，输入 sin(x) 等公式，按回车绘制。可把公式送入导数或定积分，也可以直接在这两个实验中点「切换函数」。自定义模式使用数值近似，选择二次函数 x² 可回到原来的课堂引导。</p>
+        <h3>自由绘图与切换函数</h3><p>在「自由绘图」输入公式，按回车绘制，再带入极限、导数或定积分。也可在这三个实验中直接点「切换函数」。研究极限时，调节趋近点 a 和取样距离 h，对比两侧读数。有限次取样不能证明极限存在。点标题旁的返回按钮可恢复课堂引导。</p>
         <h3>01　选一个实验</h3><p>在目录浏览五个实验，或从实验标题旁切换。「实验引导」会检查当前参数是否符合每一步的目标。切换时会保留本次打开后各实验的参数。「重置」只恢复当前主题的默认值。精选入口会带入预览的频率和初相，细线展示相邻初相，预览横向放大。</p>
         <h3>02　调整参数，观察图形</h3><p>拖动实心点、轨迹或滑块，也可以点击数值框输入，按回车确认。选中滑块后用方向键微调。点图可读取函数值。「动态演示」和「扫描初相」会从起始示例开始连续改变参数，手动调节可停止。</p>
         <h3>03　固定对照</h3><p>固定当前结果后，改变一个参数。灰色虚线标出对照，读数下方保留原参数。可以恢复或清除。刷新后对照消失。</p>

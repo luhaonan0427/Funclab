@@ -3,7 +3,7 @@ import type { Curve } from '../experiments/model.ts'
 import { plotPath, type Bounds } from '../math/plot.ts'
 import { grid, numeric, validView, zoom } from './viewport.ts'
 import { Icon } from '../components/Icons.tsx'
-import { isSinc } from './catalog.ts'
+import { limitExample } from './limitLab.ts'
 
 type Props = {
   fn: Curve
@@ -37,6 +37,7 @@ export function PlotSurface({fn, formula, view, change, reset, reference, probe,
   const xs = grid(xMin, xMax, Math.floor(w / Math.max(54, sx * 9)))
   const ys = grid(yMin, yMax, Math.floor(h / 48))
   const path = useMemo(()=>plotPath(fn,view,w,h),[fn,view,w,h])
+  const example = limitExample(formula)
   const baseline = useMemo(()=>reference && plotPath(reference,view,w,h),[reference,view,w,h])
   const px = X(probe), value = fn(probe)
   const py = value === null ? null : Y(value)
@@ -123,8 +124,8 @@ export function PlotSurface({fn, formula, view, change, reset, reference, probe,
       })}
       {baseline && <path d={baseline} className="fixed-path"/>}
       <path d={path} className="primary-path"/>
-      {isSinc(formula) && xMin<=0 && xMax>=0 && yMin<=1 && yMax>=1 &&
-        <circle className="open-point" cx={X(0)} cy={Y(1)} r="5" stroke="var(--accent)" strokeWidth="2.5" fill="white"/>}
+      {example && xMin<=example.a && xMax>=example.a && example.holes?.map(y=>yMin<=y && yMax>=y &&
+        <circle key={y} className="open-point" cx={X(example.a)} cy={Y(y)} r="5" stroke="var(--accent)" strokeWidth="2.5" fill="white"/>)}
       {inside && <g className="locator">
         <line x1={px} x2={px} y2={h}/>
         {py!==null && py>=0 && py<=h && <>

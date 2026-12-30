@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { compileExpression } from '../math/expression.ts'
 import { examples } from './catalog.ts'
+import { limitExamples } from './limitLab.ts'
 import { Icon } from '../components/Icons.tsx'
 import { Modal } from '../components/Modal.tsx'
 
@@ -39,9 +40,10 @@ export function ExpressionInput({formula, apply, submit='绘制', pending}: Choi
   </>
 }
 
-export function Examples({formula,apply}:Choice) {
+export function Examples({formula,apply,limit}:Choice & {limit?:boolean}) {
+  const choices=limit?examples.filter(ex=>!limitExamples.some(item=>item.formula===ex.formula)):examples
   return <div className="function-examples">
-    {examples.map(ex=><button key={ex.formula} aria-pressed={formula===ex.formula}
+    {choices.map(ex=><button key={ex.formula} aria-pressed={formula===ex.formula}
       type="button" onClick={()=>apply(ex.formula)} aria-label={(ex.label.endsWith('函数')?ex.label:ex.label+'函数')+' '+ex.formula}>
       <svg viewBox="0 0 40 32" aria-hidden="true" width="37" height="30" fill="none">
         <path d="M1 16H39M20 1V31" stroke="#d7dfed" strokeWidth="1"/>
@@ -61,13 +63,23 @@ export function Syntax() {
   </details>
 }
 
-export function FunctionDialog({formula, apply, close}:Choice & {close:()=>void}) {
+export function FunctionDialog({formula, apply, close, limit}:Choice & {close:()=>void; limit?:boolean}) {
   return <Modal title="切换函数" close={close}>
     <div className="picker">
       <ExpressionInput formula={formula} apply={apply} submit="应用"/>
       <Syntax/>
+      {limit && <>
+        <h3>极限示例</h3>
+        <div className="limit-examples">
+          {limitExamples.map(ex=><button key={ex.formula} aria-pressed={formula===ex.formula}
+            type="button" onClick={()=>apply(ex.formula)} aria-label={ex.topic+' '+ex.formula}>
+            <span>{ex.topic}<small>x → {ex.a}</small></span>
+            <b>{ex.display}</b>
+          </button>)}
+        </div>
+      </>}
       <h3>常用函数</h3>
-      <Examples formula={formula} apply={apply}/>
+      <Examples formula={formula} apply={apply} limit={limit}/>
     </div>
   </Modal>
 }

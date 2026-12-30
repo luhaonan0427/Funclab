@@ -26,6 +26,8 @@ export function Chart({ data, reference, title, change, custom }: Props) {
   }
   const x = mergedAxis('x')
   const y = mergedAxis('y')
+  const closeUp = !!data.limit && x.max-x.min<1
+  const xLabel = (v:number)=>fmt(v,closeUp?5:2)
   useLayoutEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect
@@ -79,7 +81,7 @@ export function Chart({ data, reference, title, change, custom }: Props) {
       const top = e.clientY-el.getBoundingClientRect().top
       const overHandle = e.target instanceof Element && e.target.closest('.handle')
       if (left < l || left > r || top < t || top > b || overHandle) setProbe(null)
-      else setProbe(Math.abs(left-X(0))<3 ? 0 : Number(value.toFixed(2)))
+      else setProbe(Math.abs(left-X(0))<3 ? 0 : Number(value.toFixed(closeUp?4:2)))
       return
     }
     // The list of visible handles can change as we cross a domain boundary.
@@ -99,20 +101,21 @@ export function Chart({ data, reference, title, change, custom }: Props) {
       <line x1={px} x2={px} y1={t} y2={b} stroke="#64748f" strokeDasharray="3 4"/>
       {value!==null && py>=t && py<=b && <circle cx={px} cy={py} r="4" stroke="white" strokeWidth="1.6" fill="var(--accent)"/>}
       <rect x={tx} y={ty} width="108" height="46" rx="6" fill="#172443"/>
-      <text x={tx+10} y={ty+18}>x = {fmt(v)}</text>
+      <text x={tx+10} y={ty+18}>x = {xLabel(v)}</text>
       <text x={tx+10} y={ty+36}>{value===null?'原式无定义':'y ≈ '+(custom?label(value):fmt(value,5))}</text>
     </g>
   }
 
   return <svg className="graph" ref={svg} role="img" aria-label={title + '，' + data.label + ' ' + data.result + '，' + data.detail +
-      (probe===null ? '' : '，x = '+fmt(probe)+'，'+(curve(probe)===null?'原式无定义':'y ≈ '+fmt(curve(probe)!,5)))}
+      (probe===null ? '' : '，x = '+xLabel(probe)+'，'+(curve(probe)===null?'原式无定义':'y ≈ '+fmt(curve(probe)!,5)))}
     tabIndex={0} aria-description="左右键沿曲线读数，按 Esc 隐藏"
     onKeyDown={e=>{
       if (e.key==='Escape') { setProbe(null); return }
       if (!['ArrowLeft','ArrowRight'].includes(e.key)) return
       e.preventDefault()
-      const next=(probe??0)+(e.key==='ArrowRight'?1:-1)*(e.shiftKey ? .01 : .1)
-      setProbe(Number(Math.max(x.min,Math.min(x.max,next)).toFixed(2)))
+      const step=(e.shiftKey ? .01 : .1)*(closeUp ? .01 : 1)
+      const next=(probe??data.limit?.a??0)+(e.key==='ArrowRight'?step:-step)
+      setProbe(Number(Math.max(x.min,Math.min(x.max,next)).toFixed(closeUp?4:2)))
     }}
     onBlur={()=>setProbe(null)}
     onPointerDown={e=>{if (dragging.current===null) move(e)}}
@@ -130,7 +133,7 @@ export function Chart({ data, reference, title, change, custom }: Props) {
     </g>)}
     {xs.map(v=><g key={v}>
       <line className="grid" x1={X(v)} x2={X(v)} y1={t} y2={b}/>
-      <text x={X(v)} y={b+23} textAnchor="middle">{fmt(v)}</text>
+      <text x={X(v)} y={b+23} textAnchor="middle">{xLabel(v)}</text>
     </g>)}
     <path className="axis" fill="none" d={'M'+l+' '+t+'V'+b+'H'+r} />
     <g clipPath={'url(#'+id+'-plot)'}>
@@ -153,15 +156,19 @@ export function Chart({ data, reference, title, change, custom }: Props) {
           <circle cx={X(p.x)} cy={Y(p.y)} r={6} strokeDasharray="none" fill="white"/>
         </g>)}
       </g>}
-      {points.map((p,i)=>p.guide && <line key={i} className="guide" x1={X(p.x)} x2={X(p.x)} y1={Y(0)} y2={Y(p.y)}/>)}
+      {data.limit && <line className="approach-line" x1={X(data.limit.a)} x2={X(data.limit.a)} y1={t} y2={b}/>}
+      {points.map((p,i)=>p.guide && <line key={i} className="guide" style={p.secondary?{stroke:'var(--other)'}:undefined}
+        x1={X(p.x)} x2={X(p.x)} y1={Y(0)} y2={Y(p.y)}/>)}
       <path {...stroke(curve)} className="curve" />
+      {data.limit && data.limit.center!==null && data.limit.center>=y.min && data.limit.center<=y.max &&
+        <circle cx={X(data.limit.a)} cy={Y(data.limit.center)} r="4" fill="#52617c" stroke="white" strokeWidth="1.5"/>}
       {data.lines?.map((line,i)=><path key={i} {...stroke(line.fn,true)} className={line.dashed ? 'tangent' : 'secant'} />)}
     </g>
     {points.map((p,i)=>{
       const px = X(p.x), py = Y(p.y)
       const tagOffset = near ? (i === 0 ? -18 : 18) : 0
       const color = p.secondary ? 'var(--other)' : 'var(--accent)'
-      return <g key={i} className={p.move ? 'handle' : 'hole'}
+      return <g key={i} className={p.move ? 'handle' : 'hole'} pointerEvents={p.hollow?'none':undefined}
         onPointerDown={p.move ? e=>{
           if (e.button !== 0 || !e.isPrimary) return
           setProbe(null)
@@ -174,6 +181,6 @@ export function Chart({ data, reference, title, change, custom }: Props) {
         <circle cx={px} cy={py} r={p.hollow?5:6} stroke={p.hollow?color:'white'} strokeWidth="2.5" fill={p.hollow?'white':color}/>
       </g>
     })}
-    {probe!==null && cursor(probe)}
+    {probe!==null && probe>=x.min && probe<=x.max && cursor(probe)}
   </svg>
 }

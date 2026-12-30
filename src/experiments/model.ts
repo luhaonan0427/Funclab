@@ -8,6 +8,13 @@ export type Field = {
   step: number
 }
 export type Curve = (x: number) => number | null
+export type LimitSamples = {
+  a: number
+  h: number
+  left: number | null
+  center: number | null
+  right: number | null
+}
 export type Axis = { min: number; max: number; step: number }
 export type Marker = {
   x: number
@@ -28,6 +35,7 @@ export type Graph = {
   bars?: { a: number; b: number; n: number }
   points: Marker[]
   result: string
+  limit?: LimitSamples
   notice?: string
   detail: string
   label: string
@@ -63,7 +71,7 @@ export function validation(lab: Experiment, p: Params) {
     if (step === 1 && !Number.isSafeInteger(v)) return label + '必须为整数'
     if (v !== snap(v, step)) return label + '需要按 ' + step + ' 递增'
   }
-  if ('a' in p && p.a >= p.b) return '左端点必须小于右端点'
+  if ('a' in p && 'b' in p && p.a >= p.b) return '左端点必须小于右端点'
   return ''
 }
 
@@ -75,7 +83,7 @@ export function snap(value: number, step: number) {
 export function dragValue(field: Field, raw: number, params: Params) {
   const { min, max, step, key } = field
   const from = key === 'b' ? params.a + step : min
-  const to = key === 'a' ? params.b - step : max
+  const to = key === 'a' && 'b' in params ? params.b - step : max
   const v = Math.min(to, Math.max(from, Math.round(raw / step) * step))
   return Number(v.toFixed(6))
 }

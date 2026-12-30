@@ -2,7 +2,7 @@
 
 [打开在线实验室](https://luhaonan0427.github.io/Funclab/) · [自由绘图](https://luhaonan0427.github.io/Funclab/#plot) · [手机扫码](docs/funclab-qr.png) · [查看发布状态](https://github.com/luhaonan0427/Funclab/actions/workflows/pages.yml)
 
-在「自由绘图」中选择 12 个常用函数之一，或输入 `sin(2x)+x` 按回车。点击「研究导数」，将切点调到 0，观察斜率如何接近 3。也可以在导数、定积分页直接点「切换函数」。自定义模式用数值近似，适用于支持的单变量实函数，详见[输入说明与限制](docs/manual.md#自由绘图与切换函数)。
+在「自由绘图」中选择 12 个常用函数之一，或输入 `sin(2x)+x` 按回车。点「研究导数」，将切点调到 0，观察斜率如何接近 3。也可以在函数极限、导数、定积分页直接点「切换函数」。例如在[函数极限](https://luhaonan0427.github.io/Funclab/#limit)选「可去间断」，对比 x 趋近 1 时的左右取样与原式在 1 处的函数值。详见[输入说明与限制](docs/manual.md#自由绘图与切换函数)。
 
 面向课堂演示与课后自学的五个实验，涵盖概率统计、微积分和振动。首页切换频率比，进入利萨如实验观察轨迹与分量波形。打开「实验引导」或「固定对照」，观察参数如何影响图形与数值，完成预测题，再保存一组实验供下次复现。纯前端运行，无需账号、外部 API、数据库或密钥。
 
@@ -40,7 +40,7 @@ npm run dev
 | --- | --- | --- |
 | 利萨如图形 | [lissajous.ts](src/experiments/lissajous.ts) | 研究相位引起的交点变化并核对周期 |
 | 正态分布 | [normal.ts](src/experiments/normal.ts) | 引入模拟抽样，比较直方图和理论密度 |
-| 函数极限 | [limit.ts](src/experiments/limit.ts) | 加入左右极限不同的反例 |
+| 函数极限 | [limit.ts](src/experiments/limit.ts)、[limitLab.ts](src/plot/limitLab.ts) | 增加分段函数的左右极限示例 |
 | 导数 | [derivative.ts](src/experiments/derivative.ts) | 对比左右割线与局部线性近似 |
 | 定积分 | [integral.ts](src/experiments/integral.ts) | 对比左端点、右端点和中点法的误差 |
 
