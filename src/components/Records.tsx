@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { findLab } from '../experiments/index.ts'
 import { calculusLab } from '../plot/calculusLab.ts'
 import { validSnapshot } from '../plot/snapshots.ts'
-import { MAX_RECORDS, parseRecords, type Snapshot } from '../records.ts'
+import { MAX_RECORDS, parseRecords, type ExperimentState, type Snapshot } from '../records.ts'
+import { readShare } from '../share.ts'
 import { Illustration } from './Illustration.tsx'
 import { Icon } from './Icons.tsx'
 
@@ -28,13 +29,25 @@ export function writeRecords(items: Snapshot[]) {
 
 type Props = {
   records: Snapshot[]
-  restore: (item: Snapshot) => void
+  restore: (item: ExperimentState) => void
   remove: (id: string) => void
 }
 
 export function Records({ records, restore, remove }: Props) {
   const [confirm, setConfirm] = useState<string | null>(null)
+  const [invalid,setInvalid]=useState(false)
   return <>
+    <form className="load-link" onSubmit={e=>{
+      e.preventDefault()
+      const shared=readShare(String(new FormData(e.currentTarget).get('share')))
+      if (shared) restore(shared)
+      else setInvalid(true)
+    }}>
+      <input type="text" name="share" aria-label="实验分享链接" placeholder="粘贴实验链接，离线也可载入" autoComplete="off"
+        required onChange={()=>setInvalid(false)} aria-invalid={invalid}/>
+      <button className="secondary" type="submit">载入实验</button>
+    </form>
+    {invalid && <p role="alert" className="formula-error">请粘贴完整的 FuncLab 分享链接，检查参数和版本。</p>}
     <p className="muted">只保存在此浏览器，最多保留最近 {MAX_RECORDS} 条。切换设备或打开另一个副本可能看不到记录。</p>
     {!records.length && <div className="empty">
       <Icon name="history" size={36}/>
@@ -51,6 +64,8 @@ export function Records({ records, restore, remove }: Props) {
           <div>
             <h3>{name}{lab && ' · '+lab.graph(record.params).result}</h3>
             {record.formula && <div>f(x) = {record.formula}</div>}
+            {(record.reference||record.pinned) && <div className="record-note">已含对照{record.pinned?' · '+record.pinned:''}</div>}
+            {record.probe!==undefined && <div>读数位置 x = {record.probe}</div>}
             {lab && <div>{lab.fields.map(f=>f.symbol+' = '+record.params[f.key]).join('，')}</div>}
             <time>{new Date(record.createdAt).toLocaleString('zh-CN',{hour12:false})}</time>
           </div>

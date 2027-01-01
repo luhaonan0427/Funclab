@@ -16,7 +16,11 @@ const unary = new Map<string, Term>([
 ])
 const power: Binary = (a, b) => a === 0 && b === 0 ? NaN : a ** b
 const pairs = new Map<string, Binary>([['min', Math.min], ['max', Math.max], ['pow', power]])
-const names = [...unary.keys(), ...pairs.keys(), 'pi', 'π', 'e', 'x'].sort((a,b)=>b.length-a.length)
+const comparisons = new Map<string, (a:number, b:number)=>boolean>([
+  ['<=', (a,b)=>a<=b], ['>=', (a,b)=>a>=b], ['!=', (a,b)=>a!==b], ['==', (a,b)=>a===b],
+  ['<', (a,b)=>a<b], ['>', (a,b)=>a>b], ['=', (a,b)=>a===b],
+])
+const names = [...unary.keys(), ...pairs.keys(), 'if', 'pi', 'π', 'e', 'x'].sort((a,b)=>b.length-a.length)
 const superscripts = '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ˣ'
 
 function tokenize(source: string): string[] {
@@ -25,6 +29,7 @@ function tokenize(source: string): string[] {
   const text = source
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ˣ]+/g, s => '^' + Array.from(s, c => '0123456789+-x'[superscripts.indexOf(c)]).join(''))
     .normalize('NFKC').toLowerCase()
+    .replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/≠/g,'!=')
     .replace(/[−–—]/g, '-').replace(/[×·⋅]/g, '*').replace(/÷/g, '/').replace(/\*\*/g, '^')
     .replace(/^\s*(?:y|f\s*\(\s*x\s*\))\s*=/, '')
   const tokens: string[] = []
@@ -36,7 +41,8 @@ function tokenize(source: string): string[] {
     const rest = text.slice(i)
     const value = rest.match(number)?.[0]
     if (value && !Number.isFinite(Number(value))) throw new Error('数字超出可计算范围')
-    const token = value ?? ('+-*/^(),|'.includes(c) ? c : names.find(name => rest.startsWith(name)))
+    const token = value ?? rest.match(/^(?:[<>=!]=|[<>=])/)?.[0]
+      ?? ('+-*/^(),|'.includes(c) ? c : names.find(name => rest.startsWith(name)))
     if (!token) {
       const word = rest.match(/^[a-z]+/)?.[0] ?? c
       throw new Error('不支持「' + word + '」，请使用 x、数字或常见数学函数')
@@ -63,8 +69,9 @@ function combine(fn: Binary, left: Term, right: Term): Term {
 }
 
 /** Compile a real-valued y=f(x) in radians. Invalid syntax throws; undefined samples return null. */
-export function compileExpression(source: string): (x: number) => number | null {
+export function compileExpression(source: string) {
   const tokens = tokenize(source)
+  const boundaries=new Set<number>()
   let at = 0
   function take(token: string) {
     if (tokens[at] !== token) return false
@@ -76,10 +83,41 @@ export function compileExpression(source: string): (x: number) => number | null 
     if (!take(')')) throw new Error('请检查括号是否成对，函数参数是否正确')
     return inner
   }
+  // Compile both branches but only sample the selected one. At x=0 the
+  // expression if(x=0,2,sin(x)/x) has a value even though sin(x)/x does not.
+  function piecewise(): Term {
+    const hint = '分段函数写作 if(条件, 成立时的值, 其他值)，例如 if(x<0,-1,1)'
+    if (!take('(')) throw new Error(hint)
+    const begin=at
+    const left = sum()
+    const operator=at
+    const compare = comparisons.get(tokens[at++])
+    if (!compare) throw new Error(hint)
+    const right = sum()
+    // A single changed value between adjacent pixels is otherwise invisible.
+    // Only record an explicit x versus number, never guess a limit or a root.
+    const lhs=tokens.slice(begin,operator), rhs=tokens.slice(operator+1,at)
+    const literal=lhs.join('')==='x'?rhs:rhs.join('')==='x'?lhs:[]
+    if (literal.length===1 || (literal.length===2 && ['+','-'].includes(literal[0]))) {
+      const boundary=Number(literal.join(''))
+      if (Number.isFinite(boundary)) boundaries.add(boundary)
+    }
+    if (!take(',')) throw new Error(hint)
+    const yes = sum()
+    if (!take(',')) throw new Error(hint)
+    const no = sum()
+    if (!take(')')) throw new Error(hint)
+    return x => {
+      const a = left(x), b = right(x)
+      if (!Number.isFinite(a) || !Number.isFinite(b)) return NaN
+      return compare(a,b) ? yes(x) : no(x)
+    }
+  }
   function atom(): Term {
     const name = tokens[at++]
     if (!name) throw new Error('公式不完整，请补充数字、x 或函数')
     if (name === 'x') return x => x
+    if (name === 'if') return piecewise()
     if (name === 'π' || name === 'pi') return () => Math.PI
     if (name === 'e') return () => Math.E
     if (name === '(') return parenthesized()
@@ -136,9 +174,10 @@ export function compileExpression(source: string): (x: number) => number | null 
 
   const evaluate = sum()
   if (at !== tokens.length) throw new Error('请检查「' + tokens[at] + '」附近的运算符和括号')
-  return x => {
+  const valueAt = (x:number) => {
     if (!Number.isFinite(x)) return null
     const y = evaluate(x)
     return Number.isFinite(y) ? y || 0 : null
   }
+  return Object.assign(valueAt,{boundaries:[...boundaries]})
 }

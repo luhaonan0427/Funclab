@@ -1,4 +1,7 @@
 const paths = {
+  share:'M9 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM21 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM21 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM8.6 10.5l6.8-4M8.6 13.5l6.8 4',
+  copy:'M9 9h12v12H9zM15 6V3H3v12h3',
+  print:'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z',
   function:'M3 16c3 0 4-9 7-9s4 10 7 10 3-6 5-7M4 3v18h17',
   plus:'M4 12h16M12 4v16',
   minus:'M4 12h16',

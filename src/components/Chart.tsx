@@ -168,7 +168,7 @@ export function Chart({ data, reference, title, change, custom }: Props) {
       const px = X(p.x), py = Y(p.y)
       const tagOffset = near ? (i === 0 ? -18 : 18) : 0
       const color = p.secondary ? 'var(--other)' : 'var(--accent)'
-      return <g key={i} className={p.move ? 'handle' : 'hole'} pointerEvents={p.hollow?'none':undefined}
+      return <g key={i} className={p.move ? 'handle' : p.hollow?'hole':'closed-point'} pointerEvents={p.move?undefined:'none'}
         onPointerDown={p.move ? e=>{
           if (e.button !== 0 || !e.isPrimary) return
           setProbe(null)

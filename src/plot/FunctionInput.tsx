@@ -59,6 +59,7 @@ export function Syntax() {
     <summary><Icon name="book" size={15}/>公式输入说明</summary>
     <p>用 <code>x</code> 表示变量。例如 <code>2x + sin(3x)</code>、<code>(x-1)^2</code>、<code>e^(-x²)</code>。三角函数用弧度，可写 <code>π</code> 或 <code>pi</code>。</p>
     <p>支持 <code>sqrt</code>、<code>cbrt</code>、<code>abs</code>、<code>sin</code>、<code>cos</code>、<code>tan</code>、<code>asin</code>、<code>exp</code>、<code>min</code>、<code>max</code> 等。<code>ln</code> 是自然对数，<code>log</code> 以 10 为底。</p>
+    <p>分段函数写成 <code>if(x&lt;0,-1,1)</code>，即负数取 −1，其余取 1。条件可用 &lt;、≤、=、≠、≥、&gt;，也可以嵌套。试试 <code>if(x=0,2,sin(x)/x)</code>，看函数值与极限有何不同。</p>
     <p>分母含乘积时请加括号，例如 <code>1/(2x)</code>。只支持单变量实函数，最长 256 个字符。</p>
   </details>
 }

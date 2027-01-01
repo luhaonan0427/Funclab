@@ -2,7 +2,7 @@ import type { Experiment, Graph, Axis, Curve, Marker, Params } from '../experime
 import { compileExpression } from '../math/expression.ts'
 import { integrate, midpoint, slopeAt } from '../math/calculus.ts'
 import { grid, numeric, fittedView } from './viewport.ts'
-import { limitExample, limitLab } from './limitLab.ts'
+import { coordinate, examplePoints, limitExample, limitLab } from './limitLab.ts'
 
 export const baseFormula = 'x^2'
 export const calculus = (id:string) => id==='limit' || id==='derivative' || id==='integral'
@@ -27,7 +27,8 @@ function sample(fn:Curve, x:number) {
 }
 
 function derivativeGraph(curve:Curve,{x,h}:Params):Graph {
-  const a = sample(curve,x), b = sample(curve,x+h)
+  const second = coordinate(x,h)
+  const a = sample(curve,x), b = sample(curve,second)
   const slope = a===null ? null : slopeAt(curve,x)
   const m = a!==null && b!==null ? (b-a)/h : null
   const points:Marker[] = []
@@ -37,7 +38,7 @@ function derivativeGraph(curve:Curve,{x,h}:Params):Graph {
     if(m!==null) lines.push({fn:v=>a+m*(v-x)})
     if(slope!==null) lines.push({fn:v=>a+slope*(v-x),dashed:true})
   }
-  if(b!==null) points.push({x:x+h,y:b,tag:'B',secondary:true,move:v=>({h:v-x})})
+  if(b!==null) points.push({x:second,y:b,tag:'B',secondary:true,move:v=>({h:v-x})})
   return {
     ...axes(curve,x,x+1.5,points.map(p=>p.y)), curve, points, lines,
     label:'割线斜率', result:m===null?'—':numeric(m),
@@ -91,8 +92,8 @@ export function calculusLab(lab:Experiment, formula?:string):Experiment {
     presets: lab.presets.map(p=>({label:p.label, params:{[key]:p.params[key]}})),
     graph(p) {
       const graph = derivative ? derivativeGraph(curve,p) : integralGraph(curve,p)
-      if (example?.holes) for (const y of example.holes) {
-        if (graph.y.min<=y && graph.y.max>=y) graph.points.push({x:example.a,y,hollow:true})
+      for (const marker of examplePoints(example,curve)) {
+        if (graph.y.min<=marker.y && graph.y.max>=marker.y) graph.points.push(marker)
       }
       return graph
     },

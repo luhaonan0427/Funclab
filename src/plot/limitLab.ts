@@ -17,6 +17,10 @@ export const limitExamples: LimitExample[] = [
     explanation:'在弧度制下，原式在 0 处无定义。由夹逼定理可得两侧极限都是 1，空心点表示缺失的函数值。' },
   { formula:'(x^2-1)/(x-1)', display:'(x² − 1) / (x − 1)', topic:'可去间断', a:1, holes:[2],
     explanation:'当 x ≠ 1 时，约去公因子 x − 1 后得到 x + 1。所以极限是 2，原式在 1 处仍无定义。' },
+  { formula:'if(x=0,2,sin(x)/x)', display:'f(0) = 2', topic:'单点改值', a:0, holes:[1],
+    explanation:'实心点表示 f(0) = 2。只要 x ≠ 0，函数就与 sin(x)/x 相同，左右极限仍是 1。空心点和实心点分开，说明函数在这里不连续。' },
+  { formula:'if(x<0,-1,1)', display:'−1 或 1', topic:'阶跃函数', a:0, holes:[-1],
+    explanation:'当 x < 0 时，函数值恒为 −1。当 x ≥ 0 时，函数值恒为 1。尽管 f(0) 有定义，左右极限不同，双侧极限仍不存在。' },
   { formula:'abs(x)/x', display:'|x| / x', topic:'左右不同', a:0, holes:[-1,1],
     explanation:'在 0 的左侧，|x| / x 恒为 −1，右侧恒为 1。左右极限不同，因此双侧极限不存在。' },
   { formula:'1/x', display:'1 / x', topic:'无穷极限', a:0,
@@ -28,9 +32,19 @@ export const limitExamples: LimitExample[] = [
 ]
 
 export function limitExample(formula:string) {
-  const compact = formula.toLowerCase().replace(/\s/g,'').replaceAll('²','^2').replaceAll('|x|','abs(x)')
+  const compact = formula.toLowerCase().replace(/\s/g,'').replaceAll('²','^2').replaceAll('|x|','abs(x)').replaceAll('==','=')
   const key = isSinc(compact)?'sin(x)/x':compact
   return limitExamples.find(ex=>ex.formula===key)
+}
+
+/** Mark only analytically known holes. Never infer a missing value from a few pixels. */
+export function examplePoints(example:LimitExample|undefined,curve:Curve):Marker[] {
+  const markers:Marker[]=example?.holes?.map(y=>({x:example.a,y,hollow:true}))??[]
+  for (const x of curve.boundaries??[]) {
+    const y=curve(x)
+    if (visible(y)) markers.push({x,y})
+  }
+  return markers
 }
 
 // Controls use hundredths. The table divides h by up to 1000. Round the
@@ -70,9 +84,7 @@ function graphAt(curve:Curve,example:LimitExample|undefined,{a,h}:Params):Graph 
   const move = (x:number)=>({h:Math.abs(x-a)})
   if (visible(left)) points.push({x:coordinate(a,-h),y:left,tag:'a−h',guide:true,move})
   if (visible(right)) points.push({x:coordinate(a,h),y:right,tag:'a+h',guide:true,move,secondary:true})
-  if (example?.holes) {
-    for (const y of example.holes) points.push({x:example.a,y,hollow:true})
-  }
+  points.push(...examplePoints(example,curve))
   const notice = left===null && right===null ? '两侧取样均无定义或超出数值范围，请调整趋近点或取样距离。'
     : left===null || right===null ? (left===null?'左':'右')+'侧取样无定义或超出数值范围，可调整 a 或 h。'
     : !visible(left) || !visible(right) ? '取样值过大，图中省略超出显示范围的点。' : undefined
@@ -86,9 +98,10 @@ function graphAt(curve:Curve,example:LimitExample|undefined,{a,h}:Params):Graph 
 export function limitLab(base:Experiment,formula:string):Experiment {
   const curve=compileExpression(formula)
   const example=limitExample(formula)
+  const boundary=curve.boundaries.find(x=>Math.abs(x)<=10 && x===Number(x.toFixed(2)))
   return {
     ...base,
-    initial:{a:example?.a??0,h:1},
+    initial:{a:example?.a??boundary??0,h:1},
     fields:[{key:'a',symbol:'a',label:'趋近点',min:-10,max:10,step:.01},...base.fields],
     legends:['f(x)','左侧取样','右侧取样'],
     graph:p=>graphAt(curve,example,p),

@@ -22,7 +22,11 @@ test('常用函数 · 每个预设都能画出曲线，并能直接在导数、�
       const graph = lab.graph(lab.initial)
       assert.ok(Number.isFinite(Number(graph.result)), id + ' ' + formula)
       assert.equal(graph.notice, undefined, id + ' ' + formula)
-      for (const point of graph.points) assert.equal(graph.curve(point.x), point.hollow ? null : point.y)
+      for (const point of graph.points) {
+        // An open endpoint excludes this y; a different branch can still define f(x).
+        if (point.hollow && formula.startsWith('if(')) assert.notEqual(graph.curve(point.x), point.y)
+        else assert.equal(graph.curve(point.x), point.hollow ? null : point.y)
+      }
     }
   }
 })

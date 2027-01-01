@@ -23,19 +23,21 @@ type Props = {
   setPin: (p?:Params)=>void
   blocked: boolean
   save: ()=>void
+  share: ()=>void
+  radius: number
+  setRadius: (value:number)=>void
   formula?:string
   applyFormula: (source?:string)=>void
   plot: ()=>void
 }
 
-export function Workbench({ lab, params, go, update, pin, setPin, blocked, save, formula, applyFormula, plot }:Props) {
+export function Workbench({ lab, params, go, update, pin, setPin, blocked, save, share, radius, setRadius, formula, applyFormula, plot }:Props) {
   const { id } = lab
   const custom = !!formula
   const shownFormula = calculus(id) ? formula ?? initialFormula(id,params) : undefined
   const prompt = id==='limit' ? '改变趋近点，观察左右两侧的函数值。' :
     id==='integral' ? '改变积分区间，观察正负面积如何相抵。' : '移动切点，比较割线与切线的斜率。'
   const [picker,setPicker]=useState(false)
-  const [radius,setRadius]=useState(0)
   const graph = focusLimit(lab.graph(params),radius)
   const reference = pin && lab.graph(pin)
   const lesson = lessons[id]
@@ -101,6 +103,7 @@ export function Workbench({ lab, params, go, update, pin, setPin, blocked, save,
         {custom?<button className="tutorial" onClick={()=>applyFormula()}>{id==='limit'?'返回课堂示例':'返回 x² 示例'}</button>
           :<button className="tutorial" aria-expanded={!!task} onClick={()=>{setStart(null);setStep(task?-1:0)}}><Icon name="book" size={16}/>实验引导</button>}
         <button className="save" onClick={()=>{setStart(null);save()}}><Icon name="save" size={17}/>保存实验</button>
+        <button className="share" aria-label="分享实验" title="分享实验或打印实验单" onClick={()=>{setStart(null);share()}}><Icon name="share" size={17}/><span>分享实验</span></button>
       </div>
       {task && <section className="guide-step" aria-label="实验引导">
         <p aria-live="polite"><b>{step+1} / {lesson.steps.length}</b>{task.task}</p>

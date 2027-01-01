@@ -4,7 +4,7 @@
 
 ## 公开网站与自动更新
 
-网站入口为 [https://luhaonan0427.github.io/Funclab/](https://luhaonan0427.github.io/Funclab/)。可分享[首页二维码](funclab-qr.png)，也可以在浏览器中切换主题后复制地址。链接只指定主题，实验记录留在各自的浏览器中。
+网站入口为 [https://luhaonan0427.github.io/Funclab/](https://luhaonan0427.github.io/Funclab/)。可分享[首页二维码](funclab-qr.png)，也可以在浏览器中切换主题后复制地址。普通地址指定主题。使用「分享实验」会额外携带本次参数、对照和公式，记录列表仍留在各自的浏览器中。分享地址由 `src/share.ts` 中的 `classroom` 指定，包含末尾斜杠。部署到其他域名时需要更新这一地址与对应的链接测试。
 
 仓库 Settings → Pages 的发布来源为 GitHub Actions。[发布工作流](../.github/workflows/pages.yml) 在 `main` 更新时启动。其他开发分支不会直接上线。
 
@@ -38,6 +38,6 @@ npm run package
 npm run package -- "组号" "组名" "项目名称"
 ```
 
-第一行生成 `artifacts/FuncLab-preview.zip`，第二行按三个参数生成 `artifacts/组号_组名_项目名称.zip`。使用第二行时替换真实信息，传入的文件名部分不要包含路径分隔符。正式包已有同名文件时先将上一版另存。预览包可重复生成。
+第一行生成 `artifacts/FuncLab-preview.zip`，第二行按三个参数生成 `artifacts/组号_组名_项目名称.zip`。使用第二行时替换真实信息，传入的文件名部分不要包含路径分隔符。具名包已有同名文件时先将上一版另存。预览包可重复生成。
 
-提交前在文档中写入真正的视频链接、已验证的分工和迭代证据。打包后解压到空目录，先断网双击 `dist/index.html` 完成一次保存和恢复，再按 README 从源码安装和构建。预览包不包含 `node_modules/`、`.git/` 或浏览器个人数据。
+两个命令都只生成源码与离线网页的预览包。课程提交时另在同名根目录放入 `video/` 下的真人麦克风录音 MP4、`defense/答辩报告/` 下的报告 PDF、可编辑源文件与演示文稿，补充实际分工和测试记录，再压缩整个根目录。视频须作为文件提交。打包后解压到空目录，先断网双击 `dist/index.html` 完成一次保存和恢复，再按 README 从源码安装和构建。预览包不包含 `node_modules/`、`.git/` 或浏览器个人数据。

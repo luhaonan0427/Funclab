@@ -3,7 +3,7 @@ import type { Curve } from '../experiments/model.ts'
 import { plotPath, type Bounds } from '../math/plot.ts'
 import { grid, numeric, validView, zoom } from './viewport.ts'
 import { Icon } from '../components/Icons.tsx'
-import { limitExample } from './limitLab.ts'
+import { examplePoints, limitExample } from './limitLab.ts'
 
 type Props = {
   fn: Curve
@@ -13,10 +13,11 @@ type Props = {
   reset: () => void
   reference?: Curve
   probe: number
+  locked?: boolean
   setProbe: (x: number) => void
 }
 
-export function PlotSurface({fn, formula, view, change, reset, reference, probe, setProbe}: Props) {
+export function PlotSurface({fn, formula, view, change, reset, reference, probe, locked, setProbe}: Props) {
   const paper = useRef<SVGSVGElement>(null)
   const drag = useRef<{ x: number; y: number; view: Bounds } | null>(null)
   const [size, setSize] = useState({ w: 720, h: 400 })
@@ -37,7 +38,7 @@ export function PlotSurface({fn, formula, view, change, reset, reference, probe,
   const xs = grid(xMin, xMax, Math.floor(w / Math.max(54, sx * 9)))
   const ys = grid(yMin, yMax, Math.floor(h / 48))
   const path = useMemo(()=>plotPath(fn,view,w,h),[fn,view,w,h])
-  const example = limitExample(formula)
+  const markers = examplePoints(limitExample(formula),fn).filter(({x,y})=>xMin<=x && xMax>=x && yMin<=y && yMax>=y)
   const baseline = useMemo(()=>reference && plotPath(reference,view,w,h),[reference,view,w,h])
   const px = X(probe), value = fn(probe)
   const py = value === null ? null : Y(value)
@@ -68,7 +69,7 @@ export function PlotSurface({fn, formula, view, change, reset, reference, probe,
     if (!e.isPrimary) return
     const start = drag.current
     if (!start) {
-      if (e.pointerType === 'mouse') read(e)
+      if (!locked && e.pointerType === 'mouse') read(e)
       return
     }
     const tx = (start.x-e.clientX)/w*dx, ty = (e.clientY-start.y)/h*dy
@@ -124,8 +125,9 @@ export function PlotSurface({fn, formula, view, change, reset, reference, probe,
       })}
       {baseline && <path d={baseline} className="fixed-path"/>}
       <path d={path} className="primary-path"/>
-      {example && xMin<=example.a && xMax>=example.a && example.holes?.map(y=>yMin<=y && yMax>=y &&
-        <circle key={y} className="open-point" cx={X(example.a)} cy={Y(y)} r="5" stroke="var(--accent)" strokeWidth="2.5" fill="white"/>)}
+      {markers.map(({x,y,hollow})=>
+        <circle key={x+':'+y} className={hollow?'open-point':'closed-point'} cx={X(x)} cy={Y(y)} r="5"
+          stroke={hollow?'var(--accent)':'white'} strokeWidth="2.5" fill={hollow?'white':'var(--accent)'}/>)}
       {inside && <g className="locator">
         <line x1={px} x2={px} y2={h}/>
         {py!==null && py>=0 && py<=h && <>
@@ -139,6 +141,6 @@ export function PlotSurface({fn, formula, view, change, reset, reference, probe,
       <button title="缩小" aria-label="缩小" onClick={()=>change(zoom(view,1/.7))}><Icon name="minus"/></button>
       <button title="重置视图" aria-label="重置视图" onClick={reset}><Icon name="fit"/></button>
     </div>
-    {!path && <div className="empty-plot" role="status">此范围内没有可见曲线，请调整坐标范围或检查定义域。</div>}
+    {!path && !markers.some(p=>!p.hollow) && <div className="empty-plot" role="status">此范围内没有可见曲线，请调整坐标范围或检查定义域。</div>}
   </div>
 }

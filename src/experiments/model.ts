@@ -7,7 +7,7 @@ export type Field = {
   max: number
   step: number
 }
-export type Curve = (x: number) => number | null
+export type Curve = ((x: number) => number | null) & {readonly boundaries?:readonly number[]}
 export type LimitSamples = {
   a: number
   h: number

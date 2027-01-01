@@ -2,7 +2,8 @@
 .free-plot button:disabled { opacity:.5; cursor:not-allowed }
 .free-plot .tutorial[aria-pressed=true] { background:var(--wash) }
 .drawing-panel,.example-panel { padding:22px; min-width:0 }
-.drawing-panel { display:flex; flex-direction:column; align-self:stretch }
+.drawing-panel { display:flex; flex-direction:column; align-self:start }
+.release-probe { align-self:flex-start; color:var(--deep); background:var(--wash); margin-top:8px; font-size:13px; padding:5px 9px }
 .example-panel h2,.expression-form,.expression-code,.plot-send,.plot-reader,.pinned-formula,.current-function {
   display:flex; align-items:center; gap:10px
 }

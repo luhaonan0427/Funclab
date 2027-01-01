@@ -2,10 +2,11 @@
 import { readFile, writeFile } from 'node:fs/promises'
 
 const notices = []
-for (const pkg of ['react', 'react-dom', 'scheduler']) {
+for (const pkg of ['react', 'react-dom', 'scheduler', 'qrcode-generator']) {
   const dir = 'node_modules/' + pkg
   const info = JSON.parse(await readFile(dir + '/package.json', 'utf8'))
-  const license = await readFile(dir + '/LICENSE', 'utf8')
+  // qrcode-generator ships its copyright in dist/qrcode.mjs without a LICENSE file.
+  const license = await readFile(pkg==='qrcode-generator'?'docs/licenses/qrcode-generator.txt':dir+'/LICENSE', 'utf8')
   notices.push(pkg + ' ' + info.version + ' (' + info.license + ')\n' + license)
 }
 const html = await readFile('dist/index.html', 'utf8')

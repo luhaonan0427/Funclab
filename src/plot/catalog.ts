@@ -22,6 +22,8 @@ export const examples: Example[] = [
   { label:'指数', formula:'2^x', display:'2ˣ', domain:[-4,4], color:violet, thumbnail:'M2 28C27 28 32 17 37 3' },
   { label:'自然对数', formula:'ln(x)', display:'ln x', domain:[-1,8], color:blue, thumbnail:'M5 30C6 13 11 9 37 4' },
   { label:'复合函数', formula:'sin(x)/x', display:'sin x / x', domain:[-10,10], color:teal, thumbnail:'M2 20C7 24 9 30 14 14Q20 -6 26 14C31 30 33 24 38 20' },
+  { label:'阶跃函数', formula:'if(x<0,-1,1)', display:'±1', domain:[-4,4], color:blue, thumbnail:'M2 25H17M23 7H38M20 22a3 3 0 1 0 .01 0M20 6v2' },
+  { label:'单点改值', formula:'if(x=0,2,sin(x)/x)', display:'f(0) = 2', domain:[-6,6], color:violet, thumbnail:'M2 26Q9 29 17 16M23 16Q31 29 38 26M20 12a3 3 0 1 0 .01 0M20 3v2' },
 ]
 
 // The limit lesson has a known removable discontinuity. Its location cannot

@@ -1,0 +1,100 @@
+.identity span { border-left:1px solid #dce3ee; margin-left:4px; padding-left:12px; font:600 16px/1.2 "Microsoft YaHei",sans-serif; letter-spacing:1px }
+.lab-heading { column-gap:14px }
+.lab-heading p { padding-left:16px }
+.lab-heading button { flex-shrink:0 }
+.lab-heading .share { background:var(--accent); color:white; padding:10px 15px; font-weight:550; font-size:14px }
+.lab-heading .share:hover { background:var(--deep) }
+[data-lab=integral] .lab-heading .share,[data-lab=limit] .lab-heading .share { background:var(--deep) }
+.share-preview { display:grid; grid-template-columns:216px minmax(0,1fr); align-items:center; gap:20px; margin:10px 0 24px }
+.share-preview.no-code { grid-template-columns:1fr }
+.qr { display:flex; flex-direction:column; text-align:center; font-size:13px; color:var(--deep); gap:8px; min-width:0; cursor:zoom-in }
+.qr img,.worksheet img { max-width:100%; height:auto; image-rendering:pixelated }
+.qr img { outline:1px solid var(--border); border-radius:12px }
+.qr:hover img { outline:2px solid var(--accent) }
+.share-preview.expanded { grid-template-columns:1fr }
+.expanded .share-content { display:none }
+.expanded .qr { cursor:zoom-out }
+.expanded .qr img { max-width:min(100%,55dvh) }
+.share-content { font-size:14px; line-height:1.65; color:var(--text); overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.share-content h3 { color:var(--ink); font-size:20px; margin-bottom:6px }
+.share-formula { font:600 16px/1.5 Cambria,Georgia,serif; margin:4px 0; color:var(--deep); overflow-wrap:anywhere }
+.share-result { color:var(--deep); font-weight:600; margin-top:8px }
+.share-ref { color:var(--muted); font-size:13px; padding-top:8px; margin-top:10px; border-top:1px dashed #cad3e4; overflow-wrap:anywhere }
+.share-link,.load-link,.print-action { display:flex; gap:10px; align-items:center }
+.share-link input,.load-link input { flex:1; min-width:0; font-size:14px; line-height:1.5; border:1px solid #cad3e4; padding:10px 12px; border-radius:9px; color:var(--text) }
+.share-link .primary { width:auto; min-height:42px; font-size:14px; padding:0 15px; margin:0 }
+.share-note,.print-action,.share-offline { color:var(--muted); font-size:13px; line-height:1.65 }
+.share-note { margin:9px 0 18px }
+.print-action { border-top:1px solid var(--border); padding-top:18px }
+.print-action button { flex:none }
+.share-offline { margin-top:12px }
+.load-link { margin:4px 0 12px }
+.load-link button { min-height:40px }
+.record-note { color:var(--deep) }
+@media(max-width:1040px) {
+  .identity span { display:none }
+  .lab-heading { column-gap:8px }
+  .lab-heading p { padding-left:10px }
+}
+@media(max-width:960px) {
+  .lab-heading p { padding:0 }
+  .lab-heading .share { padding:9px 11px; font-size:13px }
+}
+@media(max-width:545px) {
+  .lab-heading { column-gap:5px }
+  .lab-heading .share { padding:9px; gap:5px }
+  .lab-heading .tutorial .icon,.lab-heading .save .icon { display:none }
+  .share-preview { grid-template-columns:minmax(118px,40%) minmax(0,1fr); gap:13px; margin:8px 0 17px }
+  .qr { font-size:12px }
+  .share-content,.share-ref { font-size:12px }
+  .share-content h3 { font-size:17px }
+  .share-formula { font-size:14px }
+  .share-link .primary,.print-action button,.load-link button { padding:8px 10px }
+}
+@media(max-width:455px) {
+  .lab-heading .share span { display:none }
+  .lab-heading .share { width:36px; height:36px }
+}
+@media(max-width:374px) {
+  .lab-heading .tutorial,.lab-heading .save { padding:8px 4px; font-size:12px }
+  .selector { gap:3px }
+  .selector h1 { font-size:19px }
+  .lab-heading { column-gap:3px }
+  .share-preview { grid-template-columns:1fr; gap:6px }
+  .share-content { text-align:center }
+  .qr { width:146px; margin:auto; gap:3px }
+}
+
+/* Lay out the printable chart at a fixed size before print preview opens.
+   Chart and PlotSurface measure their drawing area with ResizeObserver. */
+.worksheet { position:fixed; top:0; left:-2000px; width:680px; color:#17233b; background:white; font-size:14px; line-height:1.55; overflow-wrap:anywhere }
+.worksheet header,.sheet-title,.sheet-data { display:flex; justify-content:space-between; align-items:center; gap:16px }
+.worksheet header { padding:0 0 12px; border-bottom:2px solid var(--deep); color:#42526c; font-size:13px }
+.worksheet header strong { color:var(--deep); font-size:16px }
+.sheet-title { margin:13px 0 }
+.sheet-title h1 { font-size:25px; margin-bottom:4px }
+.sheet-title figure { flex:0 0 115px; margin:0; color:var(--muted); text-align:center; font-size:12px }
+.sheet-title img { display:block; width:100% }
+.sheet-graph { position:relative; height:325px; margin:8px 0 18px }
+.sheet-graph .paper { height:100%; min-height:0; margin:0 }
+.sheet-graph .map-tools,.sheet-graph .scope-player { display:none }
+.sheet-graph .scope { grid-template-rows:minmax(0,1fr) }
+.sheet-graph .scope-plots { min-height:0 }
+.sheet-data { background:var(--wash); padding:11px 14px; color:var(--deep); margin:10px 0; font-variant-numeric:tabular-nums }
+.sheet-data strong { font-size:16px }
+.sheet-question { margin-top:20px }
+.sheet-question h2 { margin-bottom:6px; font-size:18px }
+.sheet-question div { color:#667089; border-bottom:1px solid #aeb9cd; padding:26px 0 9px; font-size:13px }
+.sheet-question .extra-line { height:52px }
+.compact-sheet .sheet-graph { height:245px }
+.compact-sheet .sheet-question div { padding:12px 0 6px }
+.compact-sheet .extra-line { display:none }
+.worksheet footer { padding:0; margin-top:18px; border:none; font-size:12px }
+@media print {
+  @page { size:A4 portrait; margin:12mm }
+  body:has(.worksheet),:root:has(.worksheet) { background:white; overflow:visible; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  .app:has(.worksheet)>:not(.worksheet),.app:has(.worksheet) dialog::backdrop { display:none !important }
+  .worksheet { position:static; margin:0 auto; max-width:100% }
+  .worksheet .share-formula { font-size:15px }
+  .worksheet .sheet-title>div { min-width:0 }
+}
